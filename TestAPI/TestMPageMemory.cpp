@@ -2,7 +2,7 @@
 // FreeImage 3 Test Script
 //
 // Design and implementation by
-// - Hervé Drolon (drolon@infonie.fr)
+// - Herv? Drolon (drolon@infonie.fr)
 //
 // This file is part of FreeImage 3
 //
@@ -254,20 +254,20 @@ FIBOOL testMemoryStreamMultiPageOpenSave(const char *lpszPathName, const char *o
 
 TEST(TIFF, MemoryMultiPage)
 {
-	const char *lpszPathName="sample.tif";
+	std::string lpszPathName = TEST_INPUT("sample.tif");
 
 	FIBOOL bSuccess;
 
 	
 	// test FreeImage_LoadMultiBitmapFromMemory
-	testLoadMultiBitmapFromMemory(lpszPathName);
+	testLoadMultiBitmapFromMemory(lpszPathName.c_str());
 
 	// test FreeImage_SaveMultiBitmapToMemory
-	bSuccess = testSaveMultiBitmapToMemory("sample.tif", "mpage-mstream.tif", 0);
+	bSuccess = testSaveMultiBitmapToMemory(TEST_INPUT_CSTR("sample.tif"), TEST_OUTPUT_CSTR("mpage-mstream.tif"), 0);
 	EXPECT_TRUE(bSuccess);
 
 	// test FreeImage_LoadMultiBitmapFromMemory & FreeImage_SaveMultiBitmapToMemory
-	bSuccess = testMemoryStreamMultiPageOpenSave("sample.tif", "mpage-mstream-redirect.tif", 0, 0);
+	bSuccess = testMemoryStreamMultiPageOpenSave(TEST_INPUT_CSTR("sample.tif"), TEST_OUTPUT_CSTR("mpage-mstream-redirect.tif"), 0, 0);
 	EXPECT_TRUE(bSuccess);
 
 }

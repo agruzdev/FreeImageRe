@@ -2,7 +2,7 @@
 // FreeImage 3 Test Script
 //
 // Design and implementation by
-// - Hervé Drolon (drolon@infonie.fr)
+// - Herv? Drolon (drolon@infonie.fr)
 //
 // This file is part of FreeImage 3
 //
@@ -32,36 +32,36 @@ void testJPEGTransform(const char *src_file) {
 
 	// perfect transformation
 	perfect = TRUE;
-	bResult = FreeImage_JPEGTransform(src_file, "test.jpg", FIJPEG_OP_FLIP_H, perfect);
+	bResult = FreeImage_JPEGTransform(src_file, TEST_OUTPUT_CSTR("test.jpg"), FIJPEG_OP_FLIP_H, perfect);
 	EXPECT_TRUE(bResult == FALSE);
-	bResult = FreeImage_JPEGTransform(src_file, "test.jpg", FIJPEG_OP_FLIP_V, perfect);
+	bResult = FreeImage_JPEGTransform(src_file, TEST_OUTPUT_CSTR("test.jpg"), FIJPEG_OP_FLIP_V, perfect);
 	EXPECT_TRUE(bResult);
-	bResult = FreeImage_JPEGTransform(src_file, "test.jpg", FIJPEG_OP_TRANSPOSE, perfect);
+	bResult = FreeImage_JPEGTransform(src_file, TEST_OUTPUT_CSTR("test.jpg"), FIJPEG_OP_TRANSPOSE, perfect);
 	EXPECT_TRUE(bResult);
-	bResult = FreeImage_JPEGTransform(src_file, "test.jpg", FIJPEG_OP_TRANSVERSE, perfect);
+	bResult = FreeImage_JPEGTransform(src_file, TEST_OUTPUT_CSTR("test.jpg"), FIJPEG_OP_TRANSVERSE, perfect);
 	EXPECT_TRUE(bResult == FALSE);
-	bResult = FreeImage_JPEGTransform(src_file, "test.jpg", FIJPEG_OP_ROTATE_90, perfect);
+	bResult = FreeImage_JPEGTransform(src_file, TEST_OUTPUT_CSTR("test.jpg"), FIJPEG_OP_ROTATE_90, perfect);
 	EXPECT_TRUE(bResult);
-	bResult = FreeImage_JPEGTransform(src_file, "test.jpg", FIJPEG_OP_ROTATE_180, perfect);
+	bResult = FreeImage_JPEGTransform(src_file, TEST_OUTPUT_CSTR("test.jpg"), FIJPEG_OP_ROTATE_180, perfect);
 	EXPECT_TRUE(bResult == FALSE);
-	bResult = FreeImage_JPEGTransform(src_file, "test.jpg", FIJPEG_OP_ROTATE_270, perfect);
+	bResult = FreeImage_JPEGTransform(src_file, TEST_OUTPUT_CSTR("test.jpg"), FIJPEG_OP_ROTATE_270, perfect);
 	EXPECT_TRUE(bResult == FALSE);
 
 	// non perfect transformation
 	perfect = FALSE;
-	bResult = FreeImage_JPEGTransform(src_file, "test.jpg", FIJPEG_OP_FLIP_H, perfect);
+	bResult = FreeImage_JPEGTransform(src_file, TEST_OUTPUT_CSTR("test.jpg"), FIJPEG_OP_FLIP_H, perfect);
 	EXPECT_TRUE(bResult);
-	bResult = FreeImage_JPEGTransform(src_file, "test.jpg", FIJPEG_OP_FLIP_V, perfect);
+	bResult = FreeImage_JPEGTransform(src_file, TEST_OUTPUT_CSTR("test.jpg"), FIJPEG_OP_FLIP_V, perfect);
 	EXPECT_TRUE(bResult);
-	bResult = FreeImage_JPEGTransform(src_file, "test.jpg", FIJPEG_OP_TRANSPOSE, perfect);
+	bResult = FreeImage_JPEGTransform(src_file, TEST_OUTPUT_CSTR("test.jpg"), FIJPEG_OP_TRANSPOSE, perfect);
 	EXPECT_TRUE(bResult);
-	bResult = FreeImage_JPEGTransform(src_file, "test.jpg", FIJPEG_OP_TRANSVERSE, perfect);
+	bResult = FreeImage_JPEGTransform(src_file, TEST_OUTPUT_CSTR("test.jpg"), FIJPEG_OP_TRANSVERSE, perfect);
 	EXPECT_TRUE(bResult);
-	bResult = FreeImage_JPEGTransform(src_file, "test.jpg", FIJPEG_OP_ROTATE_90, perfect);
+	bResult = FreeImage_JPEGTransform(src_file, TEST_OUTPUT_CSTR("test.jpg"), FIJPEG_OP_ROTATE_90, perfect);
 	EXPECT_TRUE(bResult);
-	bResult = FreeImage_JPEGTransform(src_file, "test.jpg", FIJPEG_OP_ROTATE_180, perfect);
+	bResult = FreeImage_JPEGTransform(src_file, TEST_OUTPUT_CSTR("test.jpg"), FIJPEG_OP_ROTATE_180, perfect);
 	EXPECT_TRUE(bResult);
-	bResult = FreeImage_JPEGTransform(src_file, "test.jpg", FIJPEG_OP_ROTATE_270, perfect);
+	bResult = FreeImage_JPEGTransform(src_file, TEST_OUTPUT_CSTR("test.jpg"), FIJPEG_OP_ROTATE_270, perfect);
 	EXPECT_TRUE(bResult);
 
 }
@@ -72,12 +72,12 @@ void testJPEGCrop(const char *src_file) {
 
 	// perfect transformation
 	left = 50; top = 100; right = 359; bottom = 354;
-	bResult = FreeImage_JPEGCrop(src_file, "test.jpg", left, top, right, bottom);
+	bResult = FreeImage_JPEGCrop(src_file, TEST_OUTPUT_CSTR("test.jpg"), left, top, right, bottom);
 	EXPECT_TRUE(bResult);
 
 	// non perfect transformation (crop rectangle is adjusted automatically)
 	left = 50; top = 100; right = 650; bottom = 500;
-	bResult = FreeImage_JPEGCrop(src_file, "test.jpg", left, top, right, bottom);
+	bResult = FreeImage_JPEGCrop(src_file, TEST_OUTPUT_CSTR("test.jpg"), left, top, right, bottom);
 	EXPECT_TRUE(bResult);
 }
 
@@ -189,9 +189,9 @@ void testJPEGSameFile(const char *src_file) {
 
 	// perfect transformation
 	perfect = TRUE;
-	bResult = FreeImage_JPEGTransform(src_file, "test.jpg", FIJPEG_OP_ROTATE_90, perfect);
+	bResult = FreeImage_JPEGTransform(src_file, TEST_OUTPUT_CSTR("test.jpg"), FIJPEG_OP_ROTATE_90, perfect);
 	EXPECT_TRUE(bResult);
-	bResult = FreeImage_JPEGTransform("test.jpg", "test.jpg", FIJPEG_OP_ROTATE_270, perfect);
+	bResult = FreeImage_JPEGTransform(TEST_OUTPUT_CSTR("test.jpg"), TEST_OUTPUT_CSTR("test.jpg"), FIJPEG_OP_ROTATE_270, perfect);
 	EXPECT_TRUE(bResult);
 }
 
@@ -200,19 +200,19 @@ void testJPEGSameFile(const char *src_file) {
 
 TEST(JPEG, LosslessTransformAndCropping)
 {
-	const char *src_file = "exif.jpg";
+	std::string src_file = TEST_INPUT("exif.jpg");
 
 	printf("testJPEG (should throw exceptions) ...\n");
 
 	// lossless transform - both perfect/non perfect
-	testJPEGTransform(src_file);
+	testJPEGTransform(src_file.c_str());
 
 	// cropping - both perfect/non perfect
-	testJPEGCrop(src_file);
+	testJPEGCrop(src_file.c_str());
 
 	// lossless transform + cropping - both perfect/non perfect
-	testJPEGTransformCombined(src_file, "test.jpg");
+	testJPEGTransformCombined(src_file.c_str(), TEST_OUTPUT_CSTR("test.jpg"));
 
 	// using the same file for src & dst is allowed
-	testJPEGSameFile(src_file);
+	testJPEGSameFile(src_file.c_str());
 }

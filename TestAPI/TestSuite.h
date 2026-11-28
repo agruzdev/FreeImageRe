@@ -31,6 +31,7 @@
 #include <math.h>
 #include <sys/stat.h>
 #include <stdlib.h>
+#include <string>
 
 #if (defined(WIN32) || defined(__WIN32__))
 #if (defined(_DEBUG))
@@ -45,6 +46,14 @@ FIBITMAP* createZonePlateImage(unsigned width, unsigned height, int scale);
 // Test plugins capabilities
 // ==========================================================
 void showPlugins();
+
+std::string testInputPath(const char *name);
+std::string testOutputPath(const char *name);
+
+#define TEST_INPUT_CSTR(name) testInputPath(name).c_str()
+#define TEST_OUTPUT_CSTR(name) testOutputPath(name).c_str()
+#define TEST_INPUT(name) testInputPath(name)
+#define TEST_OUTPUT(name) testOutputPath(name)
 
 #endif // TEST_FREEIMAGE_API_H
 

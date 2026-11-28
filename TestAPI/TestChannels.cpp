@@ -2,7 +2,7 @@
 // FreeImage 3 Test Script
 //
 // Design and implementation by
-// - Hervé Drolon (drolon@infonie.fr)
+// - Herv? Drolon (drolon@infonie.fr)
 //
 // This file is part of FreeImage 3
 //
@@ -40,7 +40,7 @@ void test24BitsChannels(unsigned width, unsigned height) {
 	EXPECT_TRUE(src != NULL);
 
 	// save for further examination
-	bResult = FreeImage_Save(FIF_PNG, src, "zoneplate.png", PNG_DEFAULT);
+	bResult = FreeImage_Save(FIF_PNG, src, TEST_OUTPUT_CSTR("zoneplate.png"), PNG_DEFAULT);
 	EXPECT_TRUE(bResult);
 
 	// test get/set channel
@@ -68,7 +68,7 @@ void test32BitsChannels(unsigned width, unsigned height) {
 	EXPECT_TRUE(src != NULL);
 
 	// save for further examination
-	bResult = FreeImage_Save(FIF_PNG, src, "zoneplate.png", PNG_DEFAULT);
+	bResult = FreeImage_Save(FIF_PNG, src, TEST_OUTPUT_CSTR("zoneplate.png"), PNG_DEFAULT);
 	EXPECT_TRUE(bResult);
 
 	// test get/set channel

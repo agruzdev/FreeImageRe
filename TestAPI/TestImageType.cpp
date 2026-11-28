@@ -2,7 +2,7 @@
 // FreeImage 3 Test Script
 //
 // Design and implementation by
-// - Hervé Drolon (drolon@infonie.fr)
+// - Herv? Drolon (drolon@infonie.fr)
 //
 // This file is part of FreeImage 3
 //
@@ -26,7 +26,7 @@
 TEST(ImageType, UnsupportedComplexJpegSave)
 {
 	auto bmp = FreeImage_AllocateT(FIT_COMPLEX, 128, 128, 128);
-	FreeImage_Save(FIF_JPEG, bmp, "failed_to_save.jpg");
+	FreeImage_Save(FIF_JPEG, bmp, TEST_OUTPUT_CSTR("failed_to_save.jpg"));
 	FreeImage_Unload(bmp);
 }
 
@@ -60,9 +60,9 @@ FIBOOL testClone(const char *lpszPathName) {
 
 TEST(JPEG, AllocateCloneUnload)
 {
-	const char *lpszPathName = "exif.jpg";
+	std::string lpszPathName = TEST_INPUT("exif.jpg");
 
-	FIBOOL bResult = testClone(lpszPathName);
+	FIBOOL bResult = testClone(lpszPathName.c_str());
 	EXPECT_TRUE(bResult);
 }
 
@@ -339,7 +339,7 @@ FIBOOL testLoadSaveConvertImageType(FIBITMAP *src, FREE_IMAGE_TYPE image_type) {
 		if(!dst) throw(1);
 
 		// save image as TIFF
-		bResult = FreeImage_Save(FIF_TIFF, dst, "TestImageType.tif", TIFF_DEFAULT);
+		bResult = FreeImage_Save(FIF_TIFF, dst, TEST_OUTPUT_CSTR("TestImageType.tif"), TIFF_DEFAULT);
 		if(!bResult) throw(1);
 
 		// destroy dst
@@ -347,7 +347,7 @@ FIBOOL testLoadSaveConvertImageType(FIBITMAP *src, FREE_IMAGE_TYPE image_type) {
 		dst = NULL;
 
 		// load image
-		dst = FreeImage_Load(FIF_TIFF, "TestImageType.tif", TIFF_DEFAULT);
+		dst = FreeImage_Load(FIF_TIFF, TEST_OUTPUT_CSTR("TestImageType.tif"), TIFF_DEFAULT);
 		if(!dst) throw(1);
 
 		// convert to standard bitmap (linear scaling)
@@ -357,7 +357,7 @@ FIBOOL testLoadSaveConvertImageType(FIBITMAP *src, FREE_IMAGE_TYPE image_type) {
 		dst = NULL;
 
 		// save image as TIFF
-		bResult = FreeImage_Save(FIF_TIFF, chk, "TestImageType.tif", TIFF_DEFAULT);
+		bResult = FreeImage_Save(FIF_TIFF, chk, TEST_OUTPUT_CSTR("TestImageType.tif"), TIFF_DEFAULT);
 		if(!bResult) throw(1);
 		FreeImage_Unload(chk);
 		chk = NULL;
@@ -384,7 +384,7 @@ FIBOOL testLoadSaveConvertComplexType(FIBITMAP *src, FREE_IMAGE_COLOR_CHANNEL ch
 		if(!dst) throw(1);
 
 		// save image as TIFF
-		bResult = FreeImage_Save(FIF_TIFF, dst, "TestImageType.tif", TIFF_DEFAULT);
+		bResult = FreeImage_Save(FIF_TIFF, dst, TEST_OUTPUT_CSTR("TestImageType.tif"), TIFF_DEFAULT);
 		if(!bResult) throw(1);
 
 		// destroy dst
@@ -392,7 +392,7 @@ FIBOOL testLoadSaveConvertComplexType(FIBITMAP *src, FREE_IMAGE_COLOR_CHANNEL ch
 		dst = NULL;
 
 		// load image
-		dst = FreeImage_Load(FIF_TIFF, "TestImageType.tif", TIFF_DEFAULT);
+		dst = FreeImage_Load(FIF_TIFF, TEST_OUTPUT_CSTR("TestImageType.tif"), TIFF_DEFAULT);
 		if(!dst) throw(1);
 
 		
@@ -409,7 +409,7 @@ FIBOOL testLoadSaveConvertComplexType(FIBITMAP *src, FREE_IMAGE_COLOR_CHANNEL ch
 		chk_double = NULL;
 
 		// save image as TIFF
-		bResult = FreeImage_Save(FIF_TIFF, chk, "TestImageType.tif", TIFF_DEFAULT);
+		bResult = FreeImage_Save(FIF_TIFF, chk, TEST_OUTPUT_CSTR("TestImageType.tif"), TIFF_DEFAULT);
 		if(!bResult) throw(1);
 		FreeImage_Unload(chk);
 		chk = NULL;
@@ -458,7 +458,7 @@ TEST(TIFF, ImageTypes)
 	EXPECT_TRUE(src != NULL);
 
 	// save for further examination
-	EXPECT_TRUE(FreeImage_Save(FIF_PNG, src, "zoneplate.png", PNG_DEFAULT));
+	EXPECT_TRUE(FreeImage_Save(FIF_PNG, src, TEST_OUTPUT_CSTR("zoneplate.png"), PNG_DEFAULT));
 
 	// test load /save / convert
 	// -------------------------	

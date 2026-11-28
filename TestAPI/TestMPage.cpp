@@ -2,7 +2,7 @@
 // FreeImage 3 Test Script
 //
 // Design and implementation by
-// - Hervé Drolon (drolon@infonie.fr)
+// - Herv? Drolon (drolon@infonie.fr)
 //
 // This file is part of FreeImage 3
 //
@@ -177,30 +177,30 @@ void testLockDeleteMultiPage(const char *input) {
 
 TEST(PNG, MultiPage)
 {
-	const char *lpszPathName="sample.png";
+	std::string lpszPathName = TEST_INPUT("sample.png");
 
 
 	// test multipage creation
 	// (tests for plugins disabled at build time are left out,
 	// main() checks that such plugins are really not registered)
 #if FREEIMAGE_WITH_PLUGIN_ICO
-	testBuildMPage(lpszPathName, "sample.ico", FIF_ICO, 24);
+	testBuildMPage(lpszPathName.c_str(), TEST_OUTPUT_CSTR("sample.ico"), FIF_ICO, 24);
 #endif
 #if FREEIMAGE_WITH_LIBTIFF
-	testBuildMPage(lpszPathName, "sample.tif", FIF_TIFF, 24);
+	testBuildMPage(lpszPathName.c_str(), TEST_OUTPUT_CSTR("generated.tif"), FIF_TIFF, 24);
 #endif
 #if FREEIMAGE_WITH_PLUGIN_GIF
-	testBuildMPage(lpszPathName, "sample.gif", FIF_GIF, 8);
+	testBuildMPage(lpszPathName.c_str(), TEST_OUTPUT_CSTR("sample.gif"), FIF_GIF, 8);
 #endif
 
 #if FREEIMAGE_WITH_LIBTIFF
 	// test multipage copy
-	testCloneMultiPage(FIF_TIFF, "sample.tif", "clone.tif", TIFF_LZW);
+	testCloneMultiPage(FIF_TIFF, TEST_OUTPUT_CSTR("generated.tif"), TEST_OUTPUT_CSTR("clone.tif"), TIFF_LZW);
 
 	// test multipage lock & delete
-	testLockDeleteMultiPage("clone.tif");
+	testLockDeleteMultiPage(TEST_OUTPUT_CSTR("clone.tif"));
 
 	// test multipage cache
-	testMPageCache(lpszPathName, "mpages.tif");
+	testMPageCache(lpszPathName.c_str(), TEST_OUTPUT_CSTR("mpages.tif"));
 #endif
 }

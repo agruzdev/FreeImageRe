@@ -2,7 +2,7 @@
 // FreeImage 3 Test Script
 //
 // Design and implementation by
-// - Hervé Drolon (drolon@infonie.fr)
+// - Herv? Drolon (drolon@infonie.fr)
 //
 // This file is part of FreeImage 3
 //
@@ -46,10 +46,10 @@ static void testHeif(FREE_IMAGE_FORMAT fif, const char* src_path, const char* ds
 
 TEST(HEIF, Decode)
 {
-	testHeif(FIF_HEIF, "exif.heic", "heif_out.heic");
+	testHeif(FIF_HEIF, TEST_INPUT_CSTR("exif.heic"), TEST_OUTPUT_CSTR("heif_out.heic"));
 }
 
 TEST(AVIF, Decode)
 {
-	testHeif(FIF_AVIF, "exif.avif", "avif_out.avif");
+	testHeif(FIF_AVIF, TEST_INPUT_CSTR("exif.avif"), TEST_OUTPUT_CSTR("avif_out.avif"));
 }

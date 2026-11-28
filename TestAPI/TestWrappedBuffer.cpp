@@ -2,7 +2,7 @@
 // FreeImage 3 Test Script
 //
 // Design and implementation by
-// - Hervé Drolon (drolon@infonie.fr)
+// - Herv? Drolon (drolon@infonie.fr)
 //
 // This file is part of FreeImage 3
 //
@@ -70,7 +70,7 @@ static void testViewport(FIBITMAP *dib) {
 	src = FreeImage_ConvertFromRawBitsEx(FALSE/*copySource*/, data, FIT_BITMAP, vp_width, vp_height, FreeImage_GetPitch(dib), FreeImage_GetBPP(dib), FI_RGBA_RED_MASK, FI_RGBA_GREEN_MASK, FI_RGBA_BLUE_MASK);
 
 	// save the section (note that the image is inverted due to previous processing)
-	FreeImage_Save(FIF_PNG, src, "viewport.png");
+	FreeImage_Save(FIF_PNG, src, TEST_OUTPUT_CSTR("viewport.png"));
 	
 	// unload the wrapper
 	FreeImage_Unload(src);
@@ -81,7 +81,7 @@ static void testViewport(FIBITMAP *dib) {
 
 TEST(JPEG, WrappedBuffer)
 {
-	const char *lpszPathName="exif.jpg"; const int flags=0;
+	std::string lpszPathName = TEST_INPUT("exif.jpg"); const int flags=0;
 
 	FIBITMAP *dib = NULL;
 
@@ -89,8 +89,8 @@ TEST(JPEG, WrappedBuffer)
 	// -------------------------------
 	
 	// load the dib
-	FREE_IMAGE_FORMAT fif = FreeImage_GetFileType(lpszPathName);
-	dib = FreeImage_Load(fif, lpszPathName, flags); 
+	FREE_IMAGE_FORMAT fif = FreeImage_GetFileType(lpszPathName.c_str());
+	dib = FreeImage_Load(fif, lpszPathName.c_str(), flags);
 	EXPECT_TRUE(dib != NULL);
 
 	// get data info
@@ -118,7 +118,7 @@ TEST(JPEG, WrappedBuffer)
 
 TEST(JPEG, View)
 {
-	const char *lpszPathName="exif.jpg"; const int flags=0;
+	std::string lpszPathName = TEST_INPUT("exif.jpg"); const int flags=0;
 
 	FIBITMAP *dib = NULL;
 	FIBITMAP *view = NULL;
@@ -127,8 +127,8 @@ TEST(JPEG, View)
 	// -------------------------------
 
 	// load the dib
-	FREE_IMAGE_FORMAT fif = FreeImage_GetFileType(lpszPathName);
-	dib = FreeImage_Load(fif, lpszPathName, flags);
+	FREE_IMAGE_FORMAT fif = FreeImage_GetFileType(lpszPathName.c_str());
+	dib = FreeImage_Load(fif, lpszPathName.c_str(), flags);
 	EXPECT_TRUE(dib != NULL);
 
 	// get data info
@@ -160,7 +160,7 @@ TEST(JPEG, View)
 	EXPECT_TRUE(FreeImage_GetBPP(view) == bpp);
 
 	// save as BMP - check correct pitch handling
-	FreeImage_Save(FIF_BMP, view, "test_view.bmp", 0);
+	FreeImage_Save(FIF_BMP, view, TEST_OUTPUT_CSTR("test_view.bmp"), 0);
 
 	// no longer needed
 	FreeImage_Unload(view);

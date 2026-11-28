@@ -2,7 +2,7 @@
 // FreeImage 3 Test Script
 //
 // Design and implementation by
-// - Hervé Drolon (drolon@infonie.fr)
+// - Herv? Drolon (drolon@infonie.fr)
 //
 // This file is part of FreeImage 3
 //
@@ -152,7 +152,7 @@ Test loading and saving of Exif raw data
 */
 static FIBOOL 
 testExifRawFile(const char *lpszPathName, int load_flags, int save_flags) {
-	const char *lpszDstPathName = "raw_exif.jpg";
+	std::string lpszDstPathName = TEST_OUTPUT("raw_exif.jpg");
 
 	FIBITMAP *dib = NULL, *dst = NULL;
 
@@ -175,14 +175,14 @@ testExifRawFile(const char *lpszPathName, int load_flags, int save_flags) {
 			uint8_t *value = (uint8_t*)FreeImage_GetTagValue(tag);
 
 			// save as jpeg : Exif data should be preserved
-			if (!FreeImage_Save(fif, dib, lpszDstPathName, save_flags)) {
+			if (!FreeImage_Save(fif, dib, lpszDstPathName.c_str(), save_flags)) {
 				throw (1);
 			}
 
 			// load and check Exif raw data
-			fif = FreeImage_GetFileType(lpszDstPathName);
+			fif = FreeImage_GetFileType(lpszDstPathName.c_str());
 
-			dst = FreeImage_Load(fif, lpszDstPathName, load_flags); 
+			dst = FreeImage_Load(fif, lpszDstPathName.c_str(), load_flags);
 			if(!dst) throw(1);
 
 			FITAG *dst_tag = NULL;
@@ -217,8 +217,8 @@ testExifRawFile(const char *lpszPathName, int load_flags, int save_flags) {
 
 TEST(Headers, HeaderOnly)
 {
-	const char *src_file_jpg = "exif.jpg";
-	const char *src_file_png = "sample.png";
+	std::string src_file_jpg = TEST_INPUT("exif.jpg");
+	std::string src_file_png = TEST_INPUT("sample.png");
 
 	FIBOOL bResult = TRUE;
 
@@ -226,27 +226,27 @@ TEST(Headers, HeaderOnly)
 	testSupportsNoPixels();
 	
 	// JPEG plugin
-	bResult = testHeader(src_file_jpg);
+	bResult = testHeader(src_file_jpg.c_str());
 	EXPECT_TRUE(bResult);
 
-	bResult = testHeaderData(src_file_jpg);
+	bResult = testHeaderData(src_file_jpg.c_str());
 	EXPECT_TRUE(bResult);
 
 	// PNG plugin
-	bResult = testHeader(src_file_png);
+	bResult = testHeader(src_file_png.c_str());
 	EXPECT_TRUE(bResult);
 
-	bResult = testHeaderData(src_file_png);
+	bResult = testHeaderData(src_file_png.c_str());
 	EXPECT_TRUE(bResult);
 
 	// you cannot save 'header only' FIBITMAP
-	bResult = testExifRawFile(src_file_jpg, FIF_LOAD_NOPIXELS, 0);
+	bResult = testExifRawFile(src_file_jpg.c_str(), FIF_LOAD_NOPIXELS, 0);
 	EXPECT_TRUE(bResult == FALSE);
 }
 
 TEST(JPEG, ExifRaw)
 {
-	const char *src_file_jpg = "exif.jpg";
+	std::string src_file_jpg = TEST_INPUT("exif.jpg");
 
 	FIBOOL bResult = TRUE;
 
@@ -254,7 +254,7 @@ TEST(JPEG, ExifRaw)
 	// Exif raw metadata loading & saving
 
 	// check Exif raw metadata loading & saving
-	bResult = testExifRawFile(src_file_jpg, 0, 0);
+	bResult = testExifRawFile(src_file_jpg.c_str(), 0, 0);
 	EXPECT_TRUE(bResult);
 
 }

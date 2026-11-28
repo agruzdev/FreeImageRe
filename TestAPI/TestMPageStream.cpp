@@ -2,7 +2,7 @@
 // FreeImage 3 Test Script
 //
 // Design and implementation by
-// - Hervé Drolon (drolon@infonie.fr)
+// - Herv? Drolon (drolon@infonie.fr)
 //
 // This file is part of FreeImage 3
 //
@@ -198,21 +198,21 @@ FIBOOL testStreamMultiPageOpenSave(const char *input, const char *output, int in
 
 TEST(TIFF, StreamMultiPage)
 {
-	const char *lpszPathName="sample.tif";
+	std::string lpszPathName = TEST_INPUT("sample.tif");
 
 	FIBOOL bSuccess;
 	
 
 	// test multipage stream (opening)
-	bSuccess = testStreamMultiPageOpen(lpszPathName, 0);
+	bSuccess = testStreamMultiPageOpen(lpszPathName.c_str(), 0);
 	EXPECT_TRUE(bSuccess);
 
 	// test multipage stream (save as)
-	bSuccess = testStreamMultiPageSave(lpszPathName, "clone-stream.tif", 0, 0);
+	bSuccess = testStreamMultiPageSave(lpszPathName.c_str(), TEST_OUTPUT_CSTR("clone-stream.tif"), 0, 0);
 	EXPECT_TRUE(bSuccess);
 	
 	// test multipage stream (open, modify, save as)
-	bSuccess = testStreamMultiPageOpenSave(lpszPathName, "redirect-stream.tif", 0, 0);
+	bSuccess = testStreamMultiPageOpenSave(lpszPathName.c_str(), TEST_OUTPUT_CSTR("redirect-stream.tif"), 0, 0);
 	EXPECT_TRUE(bSuccess);
 
 }

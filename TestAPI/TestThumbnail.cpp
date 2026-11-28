@@ -2,7 +2,7 @@
 // FreeImage 3 Test Script
 //
 // Design and implementation by
-// - Hervé Drolon (drolon@infonie.fr)
+// - Herv? Drolon (drolon@infonie.fr)
 //
 // This file is part of FreeImage 3
 //
@@ -59,7 +59,7 @@ static FIBOOL testSaveThumbnail(const char *lpszPathName, int flags) {
 	FIBOOL bResult = FALSE;
 	FIBITMAP *dib = NULL;
 	FIBITMAP *t_clone = NULL;
-	const char *lpszImagePathName = "exif_new_thumb.jpg";
+	std::string lpszImagePathName = TEST_OUTPUT("exif_new_thumb.jpg");
 
 	try {
 		FREE_IMAGE_FORMAT fif = FreeImage_GetFileType(lpszPathName);
@@ -88,13 +88,13 @@ static FIBOOL testSaveThumbnail(const char *lpszPathName, int flags) {
 		// this thumbnail will then be loaded instead of the one we store in the JFXX segment
 		fif = FIF_TIFF;
 		FreeImage_SetMetadata(FIMD_EXIF_RAW, dib, NULL, NULL);
-		EXPECT_TRUE(FreeImage_Save(fif, dib, lpszImagePathName, 0));
+		EXPECT_TRUE(FreeImage_Save(fif, dib, lpszImagePathName.c_str(), 0));
 
 		// no longer needed		
 		FreeImage_Unload(dib);
 
 		// reload the image and check its thumbnail
-		dib = FreeImage_Load(fif, lpszImagePathName, 0); 
+		dib = FreeImage_Load(fif, lpszImagePathName.c_str(), 0);
 		if(!dib) throw(1);
 
 		// get a link to the attached thumbnail
@@ -123,15 +123,15 @@ Test thumbnail functions
 */
 TEST(JPEG, Thumbnail)
 {
-	const char *lpszPathName="exif.jpg"; const int flags=0;
+	std::string lpszPathName = TEST_INPUT("exif.jpg"); const int flags=0;
 
 
 	// Thumbnail loading
-	EXPECT_TRUE(testLoadThumbnail(lpszPathName, flags));
+	EXPECT_TRUE(testLoadThumbnail(lpszPathName.c_str(), flags));
 
 #if FREEIMAGE_WITH_LIBTIFF
 	// Thumbnail saving
-	EXPECT_TRUE(testSaveThumbnail(lpszPathName, flags));
+	EXPECT_TRUE(testSaveThumbnail(lpszPathName.c_str(), flags));
 #endif
 }
 

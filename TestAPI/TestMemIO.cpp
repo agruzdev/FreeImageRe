@@ -2,7 +2,7 @@
 // FreeImage 3 Test Script
 //
 // Design and implementation by
-// - Hervé Drolon (drolon@infonie.fr)
+// - Herv? Drolon (drolon@infonie.fr)
 //
 // This file is part of FreeImage 3
 //
@@ -54,7 +54,7 @@ void testSaveMemIO(const char *lpszPathName) {
 	FIBITMAP *check = FreeImage_LoadFromMemory(mem_fif, hmem, 0);
 
 	// save as a regular file
-	FreeImage_Save(FIF_PNG, check, "dump.png", PNG_DEFAULT);
+	FreeImage_Save(FIF_PNG, check, TEST_OUTPUT_CSTR("dump.png"), PNG_DEFAULT);
 
 	// make sure to free the data since FreeImage_SaveToMemory 
 	// will cause it to be malloc'd
@@ -93,7 +93,7 @@ void testLoadMemIO(const char *lpszPathName) {
 				FIBITMAP *check = FreeImage_LoadFromMemory(fif, hmem, PNG_DEFAULT);
 
 				// save as a regular file
-				FreeImage_Save(FIF_PNG, check, "blob.png", PNG_DEFAULT);
+				FreeImage_Save(FIF_PNG, check, TEST_OUTPUT_CSTR("blob.png"), PNG_DEFAULT);
 				FreeImage_Unload(check);
 				
 				// close the stream
@@ -128,7 +128,7 @@ void testAcquireMemIO(const char *lpszPathName) {
 	FreeImage_AcquireMemory(hmem, &mem_buffer, &size_in_bytes);
 
 	// save the buffer in a file stream
-	FILE *stream = fopen("buffer.png", "wb");
+	FILE *stream = fopen(TEST_OUTPUT_CSTR("buffer.png"), "wb");
 	if(stream) {
 		fwrite(mem_buffer, sizeof(uint8_t), size_in_bytes, stream);
 		fclose(stream);
@@ -141,15 +141,15 @@ void testAcquireMemIO(const char *lpszPathName) {
 
 TEST(MemIO, PNG)
 {
-	testSaveMemIO("sample.png");
-	testLoadMemIO("sample.png");
-	testAcquireMemIO("sample.png");
+	testSaveMemIO(TEST_INPUT_CSTR("sample.png"));
+	testLoadMemIO(TEST_INPUT_CSTR("sample.png"));
+	testAcquireMemIO(TEST_INPUT_CSTR("sample.png"));
 }
 
 TEST(MemIO, JPEGXR)
 {
-	testSaveMemIO("exif.jxr");
-	testLoadMemIO("exif.jxr");
-	testAcquireMemIO("exif.jxr");
+	testSaveMemIO(TEST_INPUT_CSTR("exif.jxr"));
+	testLoadMemIO(TEST_INPUT_CSTR("exif.jxr"));
+	testAcquireMemIO(TEST_INPUT_CSTR("exif.jxr"));
 }
 

@@ -2,7 +2,7 @@
 // FreeImage 3 Test Script
 //
 // Design and implementation by
-// - Hervé Drolon (drolon@infonie.fr)
+// - Herve Drolon (drolon@infonie.fr)
 //
 // This file is part of FreeImage 3
 //
@@ -22,6 +22,19 @@
 
 #include "TestSuite.h"
 #include "FreeImage.hpp"
+
+#include <filesystem>
+#include <string>
+
+std::string testInputPath(const char *name) {
+	return (std::filesystem::path("Input") / name).string();
+}
+
+std::string testOutputPath(const char *name) {
+	const auto output_dir = std::filesystem::current_path() / "Output";
+	std::filesystem::create_directories(output_dir);
+	return (output_dir / name).string();
+}
 
 void FreeImageErrorHandler(FREE_IMAGE_FORMAT fif, const char *message) {
 	printf("\n*** ");

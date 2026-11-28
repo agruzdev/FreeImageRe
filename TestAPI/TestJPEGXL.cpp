@@ -2,7 +2,7 @@
 // FreeImage 3 Test Script
 //
 // Design and implementation by
-// - Hervé Drolon (drolon@infonie.fr)
+// - Herv? Drolon (drolon@infonie.fr)
 //
 // This file is part of FreeImage 3
 //
@@ -46,15 +46,15 @@ static void testJpegXl(const char* src_path, const char* dst_path)
 
 TEST(JPEGXL, Decode)
 {
-	testJpegXl("exif.jxl", "exif_out.jxl");
+	testJpegXl(TEST_INPUT_CSTR("exif.jxl"), TEST_OUTPUT_CSTR("exif_out.jxl"));
 }
 
 TEST(JPEGXL, Decode599)
 {
-	testJpegXl("exif_599.jxl", "exif_599_out.jxl");
+	testJpegXl(TEST_INPUT_CSTR("exif_599.jxl"), TEST_OUTPUT_CSTR("exif_599_out.jxl"));
 }
 
 TEST(JPEGXL, DecodeRGBA)
 {
-	testJpegXl("exif_rgba.jxl", "exif_rgba_out.jxl");
+	testJpegXl(TEST_INPUT_CSTR("exif_rgba.jxl"), TEST_OUTPUT_CSTR("exif_rgba_out.jxl"));
 }
