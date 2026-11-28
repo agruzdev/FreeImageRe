@@ -22,6 +22,7 @@
 #include <iostream>
 #include <array>
 #include <cstring>
+#include <mutex>
 #include "yato/types.h"
 #include "yato/finally.h"
 #include <libheif/heif.h>
@@ -569,6 +570,13 @@ public:
                 }
             }
         }
+        else {
+            // A wrong (too old) libheif may be picked up at runtime, report it once instead of failing silently
+            std::call_once(mMissingBrandReported, [this]() {
+                FreeImage_OutputMessageProc(static_cast<FREE_IMAGE_FORMAT>(mMode), 
+                    "Loaded libheif does not provide heif_read_main_brand(), %s plugin cannot detect files", FormatProc());
+            });
+        }
         return false; 
     }
 
@@ -636,6 +644,7 @@ private:
     }
 
     Mode mMode{ Mode::eHeif };
+    std::once_flag mMissingBrandReported;
 };
 
 
