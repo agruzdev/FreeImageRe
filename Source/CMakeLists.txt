@@ -139,6 +139,11 @@ source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} PREFIX "Source files" FILES ${free
 target_sources(FreeImage PRIVATE ${freeimage_all_sources})
 set_target_properties(FreeImage PROPERTIES PUBLIC_HEADER "FreeImage.h;FreeImage.hpp")
 
+if (UNIX AND NOT APPLE)
+    # libheif is opened with dlopen() at runtime, the packaged library is installed next to libFreeImage
+    set_target_properties(FreeImage PROPERTIES INSTALL_RPATH "\$ORIGIN")
+endif()
+
 # Version resource of the DLL
 if (WIN32)
     # The fourth number of the file version. Use it to distinguish rebuilds of the same FreeImageRe version.

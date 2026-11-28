@@ -6,3 +6,4 @@
 /install-*
 .vs
 /TestSamples/samples
+/TestAPI/Output

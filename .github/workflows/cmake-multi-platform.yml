@@ -11,6 +11,9 @@ jobs:
   build:
     name: Build ${{ matrix.platform }}
     runs-on: ${{ matrix.os }}
+    permissions:
+      checks: write
+      contents: read
 
     strategy:
       # Set fail-fast to false to ensure that feedback is delivered for all matrix combinations. Consider changing this to true when your workflow is stable.
@@ -65,6 +68,8 @@ jobs:
       shell: bash
       run: |
         echo "build-output-dir=${{ github.workspace }}/build" >> "$GITHUB_OUTPUT"
+        # Relative to $GITHUB_WORKSPACE: steps below must not see mixed path separators on Windows.
+        echo "build-output-dir-rel=build" >> "$GITHUB_OUTPUT"
 
     - name: Setup CMake
       uses: lukka/get-cmake@latest
@@ -110,11 +115,33 @@ jobs:
         if-no-files-found: error
 
     - name: Test
+      # The ARM64 build is cross-compiled on an x64 runner, its test executable cannot be started there.
+      if: ${{ matrix.platform != 'windows-arm64' }}
+      id: test
       working-directory: ${{ steps.strings.outputs.build-output-dir }}
       # Execute tests defined by the CMake configuration. Note that --build-config is needed because the default Windows generator is a multi-config generator (Visual Studio generator).
       # See https://cmake.org/cmake/help/latest/manual/ctest.1.html for more detail
-      # run: ctest --build-config ${{ matrix.build_type }}
-      run: echo "Tests are skipped"
+      run: ctest --build-config ${{ matrix.build_type }} --output-on-failure --output-junit test-results.xml
+
+    - name: Upload test results
+      if: ${{ !cancelled() && steps.test.outcome != 'skipped' }}
+      uses: actions/upload-artifact@v7
+      with:
+        name: test-results-${{ matrix.platform }}
+        path: ${{ steps.strings.outputs.build-output-dir-rel }}/test-results.xml
+        # ctest does not write the JUnit file when it fails before running any test
+        if-no-files-found: warn
+
+    - name: Publish test report
+      if: ${{ !cancelled() && steps.test.outcome != 'skipped' }}
+      uses: dorny/test-reporter@v3
+      with:
+        name: Tests (${{ matrix.platform }})
+        # Relative path: on Windows github.workspace contains backslashes and the glob engine of the
+        # action treats them as escape characters, so an absolute path never matches.
+        path: ${{ steps.strings.outputs.build-output-dir-rel }}/test-results.xml
+        path-replace-backslashes: true
+        reporter: java-junit
 
   build-android:
     name: Build android-arm64-v8a

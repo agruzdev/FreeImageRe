@@ -1,0 +1,483 @@
+// ==========================================================
+// FreeImage 3 Test Script
+//
+// Design and implementation by
+// - Herv? Drolon (drolon@infonie.fr)
+//
+// This file is part of FreeImage 3
+//
+// COVERED CODE IS PROVIDED UNDER THIS LICENSE ON AN "AS IS" BASIS, WITHOUT WARRANTY
+// OF ANY KIND, EITHER EXPRESSED OR IMPLIED, INCLUDING, WITHOUT LIMITATION, WARRANTIES
+// THAT THE COVERED CODE IS FREE OF DEFECTS, MERCHANTABLE, FIT FOR A PARTICULAR PURPOSE
+// OR NON-INFRINGING. THE ENTIRE RISK AS TO THE QUALITY AND PERFORMANCE OF THE COVERED
+// CODE IS WITH YOU. SHOULD ANY COVERED CODE PROVE DEFECTIVE IN ANY RESPECT, YOU (NOT
+// THE INITIAL DEVELOPER OR ANY OTHER CONTRIBUTOR) ASSUME THE COST OF ANY NECESSARY
+// SERVICING, REPAIR OR CORRECTION. THIS DISCLAIMER OF WARRANTY CONSTITUTES AN ESSENTIAL
+// PART OF THIS LICENSE. NO USE OF ANY COVERED CODE IS AUTHORIZED HEREUNDER EXCEPT UNDER
+// THIS DISCLAIMER.
+//
+// Use at your own risk!
+// ==========================================================
+
+
+#include "TestSuite.h"
+
+
+TEST(ImageType, UnsupportedComplexJpegSave)
+{
+	auto bmp = FreeImage_AllocateT(FIT_COMPLEX, 128, 128, 128);
+	FreeImage_Save(FIF_JPEG, bmp, TEST_OUTPUT_CSTR("failed_to_save.jpg"));
+	FreeImage_Unload(bmp);
+}
+
+// Local test functions
+// ----------------------------------------------------------
+
+FIBOOL testClone(const char *lpszPathName) {
+	FIBITMAP *dib1 = NULL, *dib2 = NULL; 
+
+	try {
+		FREE_IMAGE_FORMAT fif = FreeImage_GetFIFFromFilename(lpszPathName);
+
+		dib1 = FreeImage_Load(fif, lpszPathName, 0); 
+		if(!dib1) throw(1);
+		
+		dib2 = FreeImage_Clone(dib1); 
+		if(!dib2) throw(1);
+		
+		FreeImage_Unload(dib1); 
+		FreeImage_Unload(dib2); 
+
+		return TRUE;
+	} 
+	catch(int) {
+		if(dib1) FreeImage_Unload(dib1); 
+		if(dib2) FreeImage_Unload(dib2); 
+	}
+	
+	return FALSE; 
+}
+
+TEST(JPEG, AllocateCloneUnload)
+{
+	std::string lpszPathName = TEST_INPUT("exif.jpg");
+
+	FIBOOL bResult = testClone(lpszPathName.c_str());
+	EXPECT_TRUE(bResult);
+}
+
+FIBOOL testAllocateCloneUnloadType(FREE_IMAGE_TYPE image_type, unsigned width, unsigned height) {
+	FIBITMAP *image = NULL;
+	FIBITMAP *clone = NULL;
+
+	unsigned x, y;
+
+	try {
+		// test allocation function
+		image = FreeImage_AllocateT(image_type, width, height, 8);
+		if(!image) throw(1);
+
+		FREE_IMAGE_TYPE type = FreeImage_GetImageType(image);
+		if(image_type != type) throw(1);
+
+		// test pixel access
+		switch(image_type) {
+			case FIT_BITMAP:
+				if(FreeImage_GetBPP(image) == 8) {
+					for(y = 0; y < FreeImage_GetHeight(image); y++) {
+						uint8_t *bits = (uint8_t *)FreeImage_GetScanLine(image, y);
+						for(x = 0; x < FreeImage_GetWidth(image); x++) {
+							bits[x] = 128;
+						}
+					}
+				}
+				break;
+			case FIT_UINT16:
+				for(y = 0; y < FreeImage_GetHeight(image); y++) {
+					unsigned short *bits = (unsigned short *)FreeImage_GetScanLine(image, y);
+					for(x = 0; x < FreeImage_GetWidth(image); x++) {
+						bits[x] = 128;
+					}
+				}
+				break;
+			case FIT_INT16:
+				for(y = 0; y < FreeImage_GetHeight(image); y++) {
+					short *bits = (short *)FreeImage_GetScanLine(image, y);
+					for(x = 0; x < FreeImage_GetWidth(image); x++) {
+						bits[x] = 128;
+					}
+				}
+				break;
+			case FIT_UINT32:
+				for(y = 0; y < FreeImage_GetHeight(image); y++) {
+					uint32_t *bits = (uint32_t *)FreeImage_GetScanLine(image, y);
+					for(x = 0; x < FreeImage_GetWidth(image); x++) {
+						bits[x] = 128;
+					}
+				}
+				break;
+			case FIT_INT32:
+				for(y = 0; y < FreeImage_GetHeight(image); y++) {
+					int32_t *bits = (int32_t *)FreeImage_GetScanLine(image, y);
+					for(x = 0; x < FreeImage_GetWidth(image); x++) {
+						bits[x] = 128;
+					}
+				}
+				break;
+			case FIT_FLOAT:
+				for(y = 0; y < FreeImage_GetHeight(image); y++) {
+					float *bits = (float *)FreeImage_GetScanLine(image, y);
+					for(x = 0; x < FreeImage_GetWidth(image); x++) {
+						bits[x] = 128;
+					}
+				}
+				break;
+			case FIT_DOUBLE:
+				for(y = 0; y < FreeImage_GetHeight(image); y++) {
+					double *bits = (double *)FreeImage_GetScanLine(image, y);
+					for(x = 0; x < FreeImage_GetWidth(image); x++) {
+						bits[x] = 128;
+					}
+				}
+				break;
+			case FIT_COMPLEX:
+				for(y = 0; y < FreeImage_GetHeight(image); y++) {
+					FICOMPLEX *bits = (FICOMPLEX *)FreeImage_GetScanLine(image, y);
+					for(x = 0; x < FreeImage_GetWidth(image); x++) {
+						bits[x].r = 128;
+						bits[x].i = 128;
+					}
+				}
+				break;
+			case FIT_RGB16:
+				for(y = 0; y < FreeImage_GetHeight(image); y++) {
+					FIRGB16 *bits = (FIRGB16 *)FreeImage_GetScanLine(image, y);
+					for(x = 0; x < FreeImage_GetWidth(image); x++) {
+						bits[x].red = 128;
+						bits[x].green = 128;
+						bits[x].blue = 128;
+					}
+				}
+				break;
+			case FIT_RGBF:
+				for(y = 0; y < FreeImage_GetHeight(image); y++) {
+					FIRGBF *bits = (FIRGBF *)FreeImage_GetScanLine(image, y);
+					for(x = 0; x < FreeImage_GetWidth(image); x++) {
+						bits[x].red = 128;
+						bits[x].green = 128;
+						bits[x].blue = 128;
+					}
+				}
+				break;
+			case FIT_RGBA16:
+				for(y = 0; y < FreeImage_GetHeight(image); y++) {
+					FIRGBA16 *bits = (FIRGBA16 *)FreeImage_GetScanLine(image, y);
+					for(x = 0; x < FreeImage_GetWidth(image); x++) {
+						bits[x].red = 128;
+						bits[x].green = 128;
+						bits[x].blue = 128;
+						bits[x].alpha = 128;
+					}
+				}
+				break;	
+			case FIT_RGBAF:
+				for(y = 0; y < FreeImage_GetHeight(image); y++) {
+					FIRGBAF *bits = (FIRGBAF *)FreeImage_GetScanLine(image, y);
+					for(x = 0; x < FreeImage_GetWidth(image); x++) {
+						bits[x].red = 128;
+						bits[x].green = 128;
+						bits[x].blue = 128;
+						bits[x].alpha = 128;
+					}
+				}
+				break;
+		}
+
+		
+		// test clone function
+		clone = FreeImage_Clone(image);
+		if(!clone) throw(1);
+
+		if(FreeImage_GetImageType(clone) != image_type)	throw(1);
+
+		switch(image_type) {
+			case FIT_BITMAP:
+				if(FreeImage_GetBPP(clone) == 8) {
+					for(y = 0; y < FreeImage_GetHeight(clone); y++) {
+						uint8_t *bits = (uint8_t *)FreeImage_GetScanLine(clone, y);
+						for(x = 0; x < FreeImage_GetWidth(clone); x++) {
+							if(bits[x] != 128)
+								throw(1);
+						}
+					}
+				}
+				break;
+			case FIT_UINT16:
+				for(y = 0; y < FreeImage_GetHeight(clone); y++) {
+					unsigned short *bits = (unsigned short *)FreeImage_GetScanLine(clone, y);
+					for(x = 0; x < FreeImage_GetWidth(clone); x++) {
+						if(bits[x] != 128)
+							throw(1);
+					}
+				}
+				break;
+			case FIT_INT16:
+				for(y = 0; y < FreeImage_GetHeight(clone); y++) {
+					short *bits = (short *)FreeImage_GetScanLine(clone, y);
+					for(x = 0; x < FreeImage_GetWidth(clone); x++) {
+						if(bits[x] != 128)
+							throw(1);
+					}
+				}
+				break;
+			case FIT_UINT32:
+				for(y = 0; y < FreeImage_GetHeight(clone); y++) {
+					uint32_t *bits = (uint32_t *)FreeImage_GetScanLine(clone, y);
+					for(x = 0; x < FreeImage_GetWidth(clone); x++) {
+						if(bits[x] != 128)
+							throw(1);
+					}
+				}
+				break;
+			case FIT_INT32:
+				for(y = 0; y < FreeImage_GetHeight(clone); y++) {
+					int32_t *bits = (int32_t *)FreeImage_GetScanLine(clone, y);
+					for(x = 0; x < FreeImage_GetWidth(clone); x++) {
+						if(bits[x] != 128)
+							throw(1);
+					}
+				}
+				break;
+			case FIT_FLOAT:
+				for(y = 0; y < FreeImage_GetHeight(clone); y++) {
+					float *bits = (float *)FreeImage_GetScanLine(clone, y);
+					for(x = 0; x < FreeImage_GetWidth(clone); x++) {
+						if(bits[x] != 128)
+							throw(1);
+					}
+				}
+				break;
+			case FIT_DOUBLE:
+				for(y = 0; y < FreeImage_GetHeight(clone); y++) {
+					double *bits = (double *)FreeImage_GetScanLine(clone, y);
+					for(x = 0; x < FreeImage_GetWidth(clone); x++) {
+						if(bits[x] != 128)
+							throw(1);
+					}
+				}
+				break;
+			case FIT_COMPLEX:
+				for(y = 0; y < FreeImage_GetHeight(clone); y++) {
+					FICOMPLEX *bits = (FICOMPLEX *)FreeImage_GetScanLine(clone, y);
+					for(x = 0; x < FreeImage_GetWidth(clone); x++) {
+						if((bits[x].r != 128) || ((bits[x].r - bits[x].i) != 0))
+							throw(1);
+					}
+				}
+				break;
+			case FIT_RGB16:
+				for(y = 0; y < FreeImage_GetHeight(clone); y++) {
+					FIRGB16 *bits = (FIRGB16 *)FreeImage_GetScanLine(clone, y);
+					for(x = 0; x < FreeImage_GetWidth(clone); x++) {
+						if((bits[x].red != 128) || (bits[x].green != 128) || (bits[x].blue != 128))
+							throw(1);
+					}
+				}
+				break;
+			case FIT_RGBF:
+				for(y = 0; y < FreeImage_GetHeight(clone); y++) {
+					FIRGBF *bits = (FIRGBF *)FreeImage_GetScanLine(clone, y);
+					for(x = 0; x < FreeImage_GetWidth(clone); x++) {
+						if((bits[x].red != 128) || (bits[x].green != 128) || (bits[x].blue != 128))
+							throw(1);
+					}
+				}
+				break;
+			case FIT_RGBA16:
+				for(y = 0; y < FreeImage_GetHeight(clone); y++) {
+					FIRGBA16 *bits = (FIRGBA16 *)FreeImage_GetScanLine(clone, y);
+					for(x = 0; x < FreeImage_GetWidth(clone); x++) {
+						if((bits[x].red != 128) || (bits[x].green != 128) || (bits[x].blue != 128) || (bits[x].alpha != 128))
+							throw(1);
+					}
+				}
+				break;	
+			case FIT_RGBAF:
+				for(y = 0; y < FreeImage_GetHeight(clone); y++) {
+					FIRGBAF *bits = (FIRGBAF *)FreeImage_GetScanLine(clone, y);
+					for(x = 0; x < FreeImage_GetWidth(clone); x++) {
+						if((bits[x].red != 128) || (bits[x].green != 128) || (bits[x].blue != 128) || (bits[x].alpha != 128))
+							throw(1);
+					}
+				}
+				break;
+
+		}
+
+		// test unload function
+		FreeImage_Unload(clone);
+		clone = NULL;
+		FreeImage_Unload(image);
+		image = NULL;
+
+	} catch(int) {
+		if(image) FreeImage_Unload(image);
+		if(clone) FreeImage_Unload(clone);
+		return FALSE;
+	}
+	return TRUE;
+}
+
+FIBOOL testLoadSaveConvertImageType(FIBITMAP *src, FREE_IMAGE_TYPE image_type) {
+	FIBITMAP *dst = NULL;
+	FIBITMAP *chk = NULL;
+	FIBOOL bResult = TRUE;
+
+	try {
+		// convert to type image_type
+		dst = FreeImage_ConvertToType(src, image_type);
+		if(!dst) throw(1);
+
+		// save image as TIFF
+		bResult = FreeImage_Save(FIF_TIFF, dst, TEST_OUTPUT_CSTR("TestImageType.tif"), TIFF_DEFAULT);
+		if(!bResult) throw(1);
+
+		// destroy dst
+		FreeImage_Unload(dst);
+		dst = NULL;
+
+		// load image
+		dst = FreeImage_Load(FIF_TIFF, TEST_OUTPUT_CSTR("TestImageType.tif"), TIFF_DEFAULT);
+		if(!dst) throw(1);
+
+		// convert to standard bitmap (linear scaling)
+		chk = FreeImage_ConvertToType(dst, FIT_BITMAP, TRUE);
+		if(!chk) throw(1);
+		FreeImage_Unload(dst);
+		dst = NULL;
+
+		// save image as TIFF
+		bResult = FreeImage_Save(FIF_TIFF, chk, TEST_OUTPUT_CSTR("TestImageType.tif"), TIFF_DEFAULT);
+		if(!bResult) throw(1);
+		FreeImage_Unload(chk);
+		chk = NULL;
+
+
+	} catch(int) {
+		if(dst) FreeImage_Unload(dst);
+		if(chk) FreeImage_Unload(chk);
+		return FALSE;
+	}
+
+	return TRUE;
+}
+
+FIBOOL testLoadSaveConvertComplexType(FIBITMAP *src, FREE_IMAGE_COLOR_CHANNEL channel) {
+	FIBITMAP *dst = NULL;
+	FIBITMAP *chk_double = NULL;
+	FIBITMAP *chk = NULL;
+	FIBOOL bResult = TRUE;
+
+	try {
+		// convert to type FICOMPLEX
+		dst = FreeImage_ConvertToType(src, FIT_COMPLEX);
+		if(!dst) throw(1);
+
+		// save image as TIFF
+		bResult = FreeImage_Save(FIF_TIFF, dst, TEST_OUTPUT_CSTR("TestImageType.tif"), TIFF_DEFAULT);
+		if(!bResult) throw(1);
+
+		// destroy dst
+		FreeImage_Unload(dst);
+		dst = NULL;
+
+		// load image
+		dst = FreeImage_Load(FIF_TIFF, TEST_OUTPUT_CSTR("TestImageType.tif"), TIFF_DEFAULT);
+		if(!dst) throw(1);
+
+		
+		// convert to type FIT_DOUBLE
+		chk_double = FreeImage_GetComplexChannel(dst, channel);
+		if(!chk_double) throw(1);
+		FreeImage_Unload(dst);
+		dst = NULL;
+		
+		// convert to standard bitmap (linear scaling)
+		chk = FreeImage_ConvertToType(chk_double, FIT_BITMAP, TRUE);
+		if(!chk) throw(1);
+		FreeImage_Unload(chk_double);
+		chk_double = NULL;
+
+		// save image as TIFF
+		bResult = FreeImage_Save(FIF_TIFF, chk, TEST_OUTPUT_CSTR("TestImageType.tif"), TIFF_DEFAULT);
+		if(!bResult) throw(1);
+		FreeImage_Unload(chk);
+		chk = NULL;
+
+
+	} catch(int) {
+		if(dst) FreeImage_Unload(dst);
+		if(chk_double) FreeImage_Unload(chk_double);
+		if(chk) FreeImage_Unload(chk);
+		return FALSE;
+	}
+
+	return TRUE;
+}
+
+// Main test functions
+// ----------------------------------------------------------
+
+TEST(ImageType, InternalTypes)
+{
+	const unsigned width=512, height=512;
+
+
+	EXPECT_TRUE(testAllocateCloneUnloadType(FIT_BITMAP, width, height));
+	EXPECT_TRUE(testAllocateCloneUnloadType(FIT_UINT16, width, height));
+	EXPECT_TRUE(testAllocateCloneUnloadType(FIT_INT16, width, height));
+	EXPECT_TRUE(testAllocateCloneUnloadType(FIT_UINT32, width, height));
+	EXPECT_TRUE(testAllocateCloneUnloadType(FIT_INT32, width, height));
+	EXPECT_TRUE(testAllocateCloneUnloadType(FIT_FLOAT, width, height));
+	EXPECT_TRUE(testAllocateCloneUnloadType(FIT_DOUBLE, width, height));
+	EXPECT_TRUE(testAllocateCloneUnloadType(FIT_COMPLEX, width, height));
+	EXPECT_TRUE(testAllocateCloneUnloadType(FIT_RGB16, width, height));
+	EXPECT_TRUE(testAllocateCloneUnloadType(FIT_RGBA16, width, height));
+	EXPECT_TRUE(testAllocateCloneUnloadType(FIT_RGBF, width, height));
+	EXPECT_TRUE(testAllocateCloneUnloadType(FIT_RGBAF, width, height));
+}
+
+
+TEST(TIFF, ImageTypes)
+{
+	const unsigned width=512, height=512;
+
+
+	// create a test 8-bit image
+	FIBITMAP *src = createZonePlateImage(width, height, 128);
+	EXPECT_TRUE(src != NULL);
+
+	// save for further examination
+	EXPECT_TRUE(FreeImage_Save(FIF_PNG, src, TEST_OUTPUT_CSTR("zoneplate.png"), PNG_DEFAULT));
+
+	// test load /save / convert
+	// -------------------------	
+
+	EXPECT_TRUE(testLoadSaveConvertImageType(src, FIT_BITMAP));
+	EXPECT_TRUE(testLoadSaveConvertImageType(src, FIT_UINT16));
+	EXPECT_TRUE(testLoadSaveConvertImageType(src, FIT_INT16));
+	EXPECT_TRUE(testLoadSaveConvertImageType(src, FIT_UINT32));
+	EXPECT_TRUE(testLoadSaveConvertImageType(src, FIT_INT32));
+	EXPECT_TRUE(testLoadSaveConvertImageType(src, FIT_FLOAT));
+	EXPECT_TRUE(testLoadSaveConvertImageType(src, FIT_DOUBLE));
+
+	// complex type
+	EXPECT_TRUE(testLoadSaveConvertComplexType(src, FICC_REAL));
+	EXPECT_TRUE(testLoadSaveConvertComplexType(src, FICC_IMAG));
+	EXPECT_TRUE(testLoadSaveConvertComplexType(src, FICC_MAG));
+	EXPECT_TRUE(testLoadSaveConvertComplexType(src, FICC_PHASE));
+
+	// free test image
+	FreeImage_Unload(src);
+
+}
