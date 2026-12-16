@@ -590,7 +590,7 @@ auto PluginsRegistry::FindFromFormat(const char* format) const
 			continue;
 		}
 
-		const char* plugin_format = node->GetDescription();
+		const char* plugin_format = node->GetFormat();
 		if (!plugin_format) {
 			continue;
 		}

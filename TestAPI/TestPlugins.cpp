@@ -39,3 +39,10 @@ void showPlugins() {
 	printf("\n");
 }
 
+TEST(Plugins, FifFromFormat)
+{
+	for (int i = FIF_UNKNOWN; i < FIF_JXR; ++i) {
+		auto fif = FreeImage_GetFIFFromFormat(FreeImage_GetFormatFromFIF(static_cast<FREE_IMAGE_FORMAT>(i)));
+		ASSERT_EQ(i, fif) << "FreeImage_GetFIFFromFormat() failed for FREE_IMAGE_FORMAT = " << i;
+	}
+}

@@ -448,7 +448,7 @@ TEST(ImageType, InternalTypes)
 }
 
 
-TEST(TIFF, ImageTypes)
+TEST(ImageType, ImageTypes)
 {
 	const unsigned width=512, height=512;
 
