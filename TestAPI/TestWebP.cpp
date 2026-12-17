@@ -83,13 +83,21 @@ static bool samePixels(FIBITMAP *a, FIBITMAP *b) {
 
 // ----------------------------------------------------------
 
+TEST(WebP, Quality) {
+	FIBITMAP *dib = createTestImage(24);
+	EXPECT_EQ(WEBP_QUALITY(75), 75);
+	EXPECT_EQ(encode(dib, WEBP_DEFAULT), encode(dib, WEBP_QUALITY(75)));
+	EXPECT_LT(encode(dib, WEBP_QUALITY(10)).size(), encode(dib, WEBP_QUALITY(100)).size());
+	FreeImage_Unload(dib);
+}
+
 TEST(WebP, MethodDefault) {
 	for (unsigned bpp : { 24u, 32u }) {
 		FIBITMAP *dib = createTestImage(bpp);
-		for (int flags : { WEBP_DEFAULT, 75, WEBP_LOSSLESS }) {
+		for (int flags : { WEBP_DEFAULT, WEBP_QUALITY(75), WEBP_LOSSLESS }) {
 			const std::vector<uint8_t> file = encode(dib, flags);
 			EXPECT_FALSE(file.empty());
-			EXPECT_EQ(file, encode(dib, flags | WEBP_METHOD(6))) << "bpp = " << bpp << ", flags = " << flags;
+			EXPECT_EQ(file, encode(dib, flags | WEBP_METHOD(WEBP_METHOD_SLOWEST))) << "bpp = " << bpp << ", flags = " << flags;
 		}
 		FreeImage_Unload(dib);
 	}
@@ -98,9 +106,9 @@ TEST(WebP, MethodDefault) {
 TEST(WebP, MethodLossy) {
 	for (unsigned bpp : { 24u, 32u }) {
 		FIBITMAP *dib = createTestImage(bpp);
-		const std::vector<uint8_t> best = encode(dib, 75);
-		for (int method = 0; method <= 6; method++) {
-			std::vector<uint8_t> file = encode(dib, 75 | WEBP_METHOD(method));
+		const std::vector<uint8_t> best = encode(dib, WEBP_QUALITY(75));
+		for (int method = WEBP_METHOD_FASTEST; method <= WEBP_METHOD_SLOWEST; method++) {
+			std::vector<uint8_t> file = encode(dib, WEBP_QUALITY(75) | WEBP_METHOD(method));
 			FIBITMAP *check = decode(file);
 			ASSERT_NE(check, nullptr) << "method = " << method;
 			EXPECT_EQ(FreeImage_GetWidth(check), FreeImage_GetWidth(dib));
@@ -108,8 +116,8 @@ TEST(WebP, MethodLossy) {
 			EXPECT_EQ(FreeImage_GetBPP(check), bpp);
 			FreeImage_Unload(check);
 		}
-		EXPECT_NE(best, encode(dib, 75 | WEBP_METHOD(0)));
-		EXPECT_NE(encode(dib, 75 | WEBP_METHOD(2)), encode(dib, 50 | WEBP_METHOD(2)));
+		EXPECT_NE(best, encode(dib, WEBP_QUALITY(75) | WEBP_METHOD(WEBP_METHOD_FASTEST)));
+		EXPECT_NE(encode(dib, WEBP_QUALITY(75) | WEBP_METHOD(2)), encode(dib, WEBP_QUALITY(50) | WEBP_METHOD(2)));
 		FreeImage_Unload(dib);
 	}
 }
@@ -117,7 +125,7 @@ TEST(WebP, MethodLossy) {
 TEST(WebP, MethodLossless) {
 	for (unsigned bpp : { 24u, 32u }) {
 		FIBITMAP *dib = createTestImage(bpp);
-		for (int method = 0; method <= 6; method++) {
+		for (int method = WEBP_METHOD_FASTEST; method <= WEBP_METHOD_SLOWEST; method++) {
 			std::vector<uint8_t> file = encode(dib, WEBP_LOSSLESS | WEBP_METHOD(method));
 			FIBITMAP *check = decode(file);
 			ASSERT_NE(check, nullptr) << "method = " << method;

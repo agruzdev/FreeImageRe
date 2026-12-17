@@ -457,8 +457,8 @@ EncodeImage(FIMEMORY *hmem, FIBITMAP *dib, int flags) {
 
 		// quality/speed trade-off (0=fast, 6=slower-better) - default to 6
 		// WEBP_METHOD(m) is stored as m + 1, 0 means that the method is not set
-		const int method = (flags >> 9) & 0x7;
-		config.method = (method > 0) ? (method - 1) : 6;
+		const int method = ((flags >> 9) & 0x7) - 1;
+		config.method = (method >= WEBP_METHOD_FASTEST && method <= WEBP_METHOD_SLOWEST) ? method : WEBP_METHOD_SLOWEST;
 
 		if ((flags & WEBP_LOSSLESS) == WEBP_LOSSLESS) {
 			// lossless encoding
