@@ -96,6 +96,9 @@ TEST(WebP, MethodBounds) {
 	EXPECT_EQ(encode(dib, WEBP_QUALITY(75) | WEBP_METHOD_FASTEST), encode(dib, WEBP_QUALITY(75) | WEBP_METHOD(0)));
 	EXPECT_EQ(encode(dib, WEBP_QUALITY(75) | WEBP_METHOD_SLOWEST), encode(dib, WEBP_QUALITY(75) | WEBP_METHOD(6)));
 	EXPECT_NE(encode(dib, WEBP_QUALITY(75) | WEBP_METHOD_FASTEST), encode(dib, WEBP_QUALITY(75) | WEBP_METHOD_SLOWEST));
+	for (int method : { -5, -1, 7, 8, 9, 10, 100, 1000 }) {
+		EXPECT_EQ(encode(dib, WEBP_QUALITY(75) | WEBP_METHOD(method)), encode(dib, WEBP_QUALITY(75))) << "method = " << method;
+	}
 	FreeImage_Unload(dib);
 }
 
