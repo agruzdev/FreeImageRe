@@ -230,12 +230,16 @@ Load(FreeImageIO *io, fi_handle handle, int page, int flags, void *data) {
 		while (size) {
 			uint32_t ch_type,ch_size;
 
-			io->read_proc(&ch_type, 4, 1, handle);
+			if (io->read_proc(&ch_type, 4, 1, handle) != 1) {
+				break;	// unexpected end of file
+			}
 #ifndef FREEIMAGE_BIGENDIAN
 			SwapLong(&ch_type);
 #endif
 
-			io->read_proc(&ch_size,4,1,handle );
+			if (io->read_proc(&ch_size,4,1,handle ) != 1) {
+				break;	// unexpected end of file
+			}
 #ifndef FREEIMAGE_BIGENDIAN
 			SwapLong(&ch_size);
 #endif
@@ -423,6 +427,12 @@ Load(FreeImageIO *io, fi_handle handle, int page, int flags, void *data) {
 			}
 
 			io->seek_proc(handle, ch_end - io->tell_proc(handle), SEEK_CUR);
+
+			// the chunk must fit in what remains of the FORM
+			// (an odd FORM size would otherwise never reach 0)
+			if ((size < 8) || (ch_size > size - 8)) {
+				break;
+			}
 
 			size -= ch_size + 8;
 		}
