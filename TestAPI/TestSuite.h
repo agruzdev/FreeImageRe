@@ -43,6 +43,11 @@
 // ==========================================================
 FIBITMAP* createZonePlateImage(unsigned width, unsigned height, int scale);
 
+// Read-limited memory stream, for loader tests of malformed files
+// ==========================================================
+FIBITMAP* loadLimited(FREE_IMAGE_FORMAT fif, const uint8_t *data, size_t size);
+FREE_IMAGE_FORMAT getFileTypeLimited(const uint8_t *data, size_t size);
+
 // Test plugins capabilities
 // ==========================================================
 void showPlugins();
