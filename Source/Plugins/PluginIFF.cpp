@@ -307,18 +307,23 @@ Load(FreeImageIO *io, fi_handle handle, int page, int flags, void *data) {
 							uint8_t byte;
 
 							while (number_of_bytes_written < line) {
-								io->read_proc(&rle_count, 1, 1, handle);
+								if (io->read_proc(&rle_count, 1, 1, handle) != 1) {
+									break;	// unexpected end of file
+								}
 
 								if (rle_count < 128) {
 									for (int k = 0; k < rle_count + 1; k++) {
 										io->read_proc(&byte, 1, 1, handle);
 
-										bits[number_of_bytes_written++] += byte;
+										// a run must not go past the end of the line
+										if (number_of_bytes_written < line) {
+											bits[number_of_bytes_written++] += byte;
+										}
 									}
 								} else if (rle_count > 128) {
 									io->read_proc(&byte, 1, 1, handle);
 
-									for (int k = 0; k < 257 - rle_count; k++) {
+									for (int k = 0; (k < 257 - rle_count) && (number_of_bytes_written < line); k++) {
 										bits[number_of_bytes_written++] += byte;
 									}
 								}
