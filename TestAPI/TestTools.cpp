@@ -23,7 +23,10 @@
 #include "TestSuite.h"
 
 #include <cmath>
+#include <cstdlib>
+#include <cstring>
 #include <memory>
+#include <vector>
 
 
 // ----------------------------------------------------------
@@ -82,6 +85,93 @@ FIBITMAP* createZonePlateImage(unsigned width, unsigned height, int scale) {
 
 	return dst;
 }
+
+// ----------------------------------------------------------
+//   Read-only memory stream with a limited number of reads
+// ----------------------------------------------------------
+
+/**
+Loader tests use files of a few dozen or hundred bytes: a loader which is still
+reading after kMaxReads reads is looping on a malformed file and would never
+return, so the test process stops instead of hanging the test run.
+*/
+static constexpr unsigned kMaxReads = 1000000;
+
+namespace {
+
+struct LimitedStream {
+	const uint8_t *data;
+	long size;
+	long pos;		// may be beyond the end, as with fseek
+	unsigned reads;
+};
+
+} // namespace
+
+static unsigned DLL_CALLCONV
+limitedReadProc(void *buffer, unsigned size, unsigned count, fi_handle handle) {
+	auto *stream = static_cast<LimitedStream*>(handle);
+	if (++stream->reads >= kMaxReads) {
+		printf("FAILED: %u reads from a %ld byte file, the loader does not stop\n", stream->reads, stream->size);
+		fflush(stdout);
+		std::abort();
+	}
+	unsigned n = 0;
+	while (size > 0 && n < count && stream->pos >= 0 && stream->pos + (long)size <= stream->size) {
+		memcpy(static_cast<uint8_t*>(buffer) + n * size, stream->data + stream->pos, size);
+		stream->pos += size;
+		n++;
+	}
+	return n;
+}
+
+static unsigned DLL_CALLCONV
+limitedWriteProc(void *, unsigned, unsigned, fi_handle) {
+	return 0;
+}
+
+static int DLL_CALLCONV
+limitedSeekProc(fi_handle handle, long offset, int origin) {
+	auto *stream = static_cast<LimitedStream*>(handle);
+	long pos = offset;
+	if (origin == SEEK_CUR) {
+		pos += stream->pos;
+	} else if (origin == SEEK_END) {
+		pos += stream->size;
+	}
+	if (pos < 0) {
+		return -1;
+	}
+	stream->pos = pos;
+	return 0;
+}
+
+static long DLL_CALLCONV
+limitedTellProc(fi_handle handle) {
+	return static_cast<LimitedStream*>(handle)->pos;
+}
+
+/**
+Load an image from memory through a read-limited stream:
+the process is aborted if the loader does not stop.
+*/
+FIBITMAP* loadLimited(FREE_IMAGE_FORMAT fif, const uint8_t *data, size_t size) {
+	FreeImageIO io = { limitedReadProc, limitedWriteProc, limitedSeekProc, limitedTellProc };
+	LimitedStream stream = { data, (long)size, 0, 0 };
+	return FreeImage_LoadFromHandle(fif, &io, (fi_handle)&stream, 0);
+}
+
+/**
+Identify an image in memory through a read-limited stream:
+the process is aborted if a plugin does not stop.
+*/
+FREE_IMAGE_FORMAT getFileTypeLimited(const uint8_t *data, size_t size) {
+	FreeImageIO io = { limitedReadProc, limitedWriteProc, limitedSeekProc, limitedTellProc };
+	LimitedStream stream = { data, (long)size, 0, 0 };
+	return FreeImage_GetFileTypeFromHandle(&io, (fi_handle)&stream, 0);
+}
+
+// ----------------------------------------------------------
 
 
 TEST(Tools, FindMinMax)
@@ -305,3 +395,35 @@ TEST(Tools, FindMinMax)
 	}
 }
 
+
+#if FREEIMAGE_WITH_PLUGIN_BMP
+
+TEST(Tools, LoadLimited)
+{
+	// a valid BMP file in memory must be identified and loaded through the read-limited stream
+	std::unique_ptr<FIBITMAP, decltype(&::FreeImage_Unload)> src(createZonePlateImage(32, 24, 64), &::FreeImage_Unload);
+	ASSERT_NE(src, nullptr);
+	FIMEMORY *hmem = FreeImage_OpenMemory();
+	ASSERT_TRUE(FreeImage_SaveToMemory(FIF_BMP, src.get(), hmem, BMP_DEFAULT));
+	uint8_t *buffer = nullptr;
+	uint32_t size = 0;
+	ASSERT_TRUE(FreeImage_AcquireMemory(hmem, &buffer, &size));
+	const std::vector<uint8_t> file(buffer, buffer + size);
+	FreeImage_CloseMemory(hmem);
+
+	EXPECT_EQ(getFileTypeLimited(file.data(), file.size()), FIF_BMP);
+
+	std::unique_ptr<FIBITMAP, decltype(&::FreeImage_Unload)> dib(loadLimited(FIF_BMP, file.data(), file.size()), &::FreeImage_Unload);
+	ASSERT_NE(dib, nullptr);
+	ASSERT_EQ(FreeImage_GetWidth(dib.get()), 32u);
+	ASSERT_EQ(FreeImage_GetHeight(dib.get()), 24u);
+	ASSERT_EQ(FreeImage_GetBPP(dib.get()), 8u);
+	for (unsigned y = 0; y < 24; y++) {
+		EXPECT_EQ(memcmp(FreeImage_GetScanLine(dib.get(), y), FreeImage_GetScanLine(src.get(), y), 32), 0);
+	}
+
+	// the same file without its pixels must be rejected
+	EXPECT_EQ(loadLimited(FIF_BMP, file.data(), 54), nullptr);
+}
+
+#endif // FREEIMAGE_WITH_PLUGIN_BMP
