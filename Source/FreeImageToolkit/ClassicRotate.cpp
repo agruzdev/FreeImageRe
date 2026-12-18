@@ -36,6 +36,8 @@
 #include "FreeImage.h"
 #include "Utilities.h"
 
+#include <cmath>
+
 #define RBLOCK		64	// image blocks of RBLOCK*RBLOCK pixels
 
 // --------------------------------------------------------------------------
@@ -759,11 +761,13 @@ RotateAny(FIBITMAP *src, double dAngle, const void *bkcolor) {
 
 	FIBITMAP *image = src;
 
-	while (dAngle >= 360) {
-		// Bring angle to range of (-INF .. 360)
-		dAngle -= 360;
+	if (!std::isfinite(dAngle)) {
+		// infinite or NaN angle
+		return nullptr;
 	}
-	while (dAngle < 0) {
+	// Bring angle to range of (-360 .. 360)
+	dAngle = std::fmod(dAngle, 360);
+	if (dAngle < 0) {
 		// Bring angle to range of [0 .. 360) 
 		dAngle += 360;
 	}
