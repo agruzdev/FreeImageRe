@@ -772,6 +772,11 @@ mng_ReadChunks(int format_id, FreeImageIO *io, fi_handle handle, long Offset, in
 		while (!mEnd) {
 			// start of the chunk
 			LastOffset = io->tell_proc(handle);
+			// 12 = size of the chunk length, name and CRC
+			if (LastOffset + 12 > mLOF) {
+				FreeImage_OutputMessageProc(format_id, "Error while parsing chunks: unexpected end of file");
+				throw (const char*)nullptr;
+			}
 			// read length
 			mLength = 0;			
 			io->read_proc(&mLength, 1, sizeof(mLength), handle);
