@@ -19,6 +19,8 @@
 // Use at your own risk!
 // ==========================================================
 
+#include <climits>
+
 #include "libraw/libraw.h"
 
 #include "FreeImage.h"
@@ -69,6 +71,10 @@ public:
 
     int seek(INT64 offset, int origin) override {
         //if (substream) return substream->seek(offset, origin);
+		// do not truncate offsets which do not fit in a long (e.g. on Windows)
+		if ((offset < LONG_MIN) || (offset > LONG_MAX)) {
+			return -1;
+		}
 		return _io->seek_proc(_handle, (long)offset, origin);
 	}
 
