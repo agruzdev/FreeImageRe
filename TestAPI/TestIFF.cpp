@@ -140,7 +140,22 @@ TEST(IFF, ChunkSize)
 		{ 'F', 'O', 'R', 'M', 0x7F, 0xFF, 0xFF, 0xFF, 'I', 'L', 'B', 'M', 'A', 'B', 'C', 'D', 0, 0, 0, 0 },
 		// chunk size (0xFFFFFFF8) larger than the FORM: skipping it moves back to the chunk header
 		{ 'F', 'O', 'R', 'M', 0, 0, 0, 20, 'I', 'L', 'B', 'M', 'A', 'B', 'C', 'D', 0xFF, 0xFF, 0xFF, 0xF8,
-		  0, 0, 0, 0, 0, 0, 0, 0 }
+		  0, 0, 0, 0, 0, 0, 0, 0 },
+		// FORM size 3 is smaller than the 4-byte form type, although the file
+		// contains a complete image: the loader must reject the FORM size
+		{ 'F', 'O', 'R', 'M', 0, 0, 0, 3, 'P', 'B', 'M', ' ',
+		  'B', 'M', 'H', 'D', 0, 0, 0, 20,
+		  0, 2, 0, 1, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 1, 1, 0, 2, 0, 1,
+		  'B', 'O', 'D', 'Y', 0, 0, 0, 2,
+		  1, 2 },
+		// FORM size 40 ends after the BODY chunk header, but the BODY length
+		// says 2 bytes of pixels: the loader must not return the image from
+		// inside the chunk loop
+		{ 'F', 'O', 'R', 'M', 0, 0, 0, 40, 'P', 'B', 'M', ' ',
+		  'B', 'M', 'H', 'D', 0, 0, 0, 20,
+		  0, 2, 0, 1, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 1, 1, 0, 2, 0, 1,
+		  'B', 'O', 'D', 'Y', 0, 0, 0, 2,
+		  1, 2 }
 	};
 	for (const auto& file : invalid) {
 		dib = loadLimited(FIF_IFF, file.data(), file.size());
