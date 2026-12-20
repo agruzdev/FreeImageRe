@@ -30,6 +30,11 @@ endif()
 
 add_library(FreeImage SHARED)
 
+# Use the lowercase library name like in the original FreeImage package
+option(FREEIMAGE_LOWERCASE_LIBRARY_NAME "Use the lowercase libfreeimage.so name" OFF)
+if (FREEIMAGE_LOWERCASE_LIBRARY_NAME)
+    set_target_properties(FreeImage PROPERTIES OUTPUT_NAME "freeimage")
+endif()
 
 set(FREEIMAGE_COLORORDER "RGB" CACHE STRING "Color order used for FIR_BITMAP by default (RGB, BGR). Use BGR only for backward compatibility.")
 set_property(CACHE FREEIMAGE_COLORORDER PROPERTY STRINGS RGB BGR)

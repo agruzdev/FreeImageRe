@@ -55,6 +55,9 @@ cmake --build build-linux-release
 FREEIMAGE_CMAKE_PRESET=linux-release python -m build --wheel --no-isolation
 ```
 
+If original lowercase library name is needed, use `-DFREEIMAGE_LOWERCASE_LIBRARY_NAME=ON`.
+
+
 ### Android
 
 ```bash
@@ -114,13 +117,7 @@ Formats supported in FreeImageRe:
 
 ## Python bindings
 
-To build the Python bindings, configure CMake with `-DFREEIMAGE_WITH_PYTHON_BINDINGS=ON`. Python development files and Numpy are required.
-
-After installation:
-
-- On Windows, make a link from `FreeImage.pyd` to `FreeImage.dll` (a hard link is generated automatically when built from sources).
-- On Linux, make a link from `FreeImage.so` to `libFreeImage.so` (a symbolic link is generated automatically when built from sources).
-- Make sure the link and library are available on `PYTHONPATH` ([Python documentation](https://docs.python.org/3/extending/building.html)).
+To build a Python package as wheel file use `setup.py` or `pyproject.toml`
 
 ```python
 import numpy as np
