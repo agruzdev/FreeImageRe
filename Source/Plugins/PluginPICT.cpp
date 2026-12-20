@@ -960,7 +960,7 @@ Load(FreeImageIO *io, fi_handle handle, int page, int flags, void *data) {
 		ReadRect( io, handle, &frame );
 
 		uint8_t b = 0;
-		while ((b = Read8(io, handle)) == 0);
+		while ((io->read_proc(&b, 1, 1, handle) == 1) && (b == 0));
 		if ( b != 0x11 ) {
 			throw "invalid header: version number missing.";
 		}
@@ -1170,6 +1170,9 @@ Load(FreeImageIO *io, fi_handle handle, int page, int flags, void *data) {
 							Read8( io, handle );
 							i++;
 						}
+					} else {
+						// end of file
+						break;
 					}
 				}
 
