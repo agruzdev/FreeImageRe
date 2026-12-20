@@ -1,7 +1,7 @@
 // ==========================================================
 // FreeImage 3 Test Script
 //
-// MNG: file without MEND chunk
+// MNG: end of file and chunk lengths
 //
 // This file is part of FreeImage 3
 //
@@ -44,6 +44,30 @@ TEST(MNG, NoEndChunk)
 		// empty "djhp" chunk and its CRC
 		0, 0, 0, 0, 'd', 'j', 'h', 'p',
 		0x2D, 0x61, 0x61, 0x2D
+	};
+	FIBITMAP *dib = loadLimited(FIF_MNG, mng.data(), mng.size());
+	EXPECT_EQ(dib, nullptr);
+	if (dib) {
+		FreeImage_Unload(dib);
+	}
+}
+
+TEST(MNG, ChunkLengthLargerThanFile)
+{
+	// MNG file with an embedded PNG stream: a valid IHDR chunk followed by a chunk
+	// whose length (0xFFFFFFF4) is larger than the file. Where long is a 32-bit type
+	// (Windows, 32-bit builds), this length converted to long is -12, and skipping
+	// the chunk moved the stream back to the start of the chunk.
+	// The loader must fail instead of reading the same chunk forever.
+	const std::vector<uint8_t> mng = {
+		// MNG signature
+		138, 77, 78, 71, 13, 10, 26, 10,
+		// IHDR chunk: 1x1 pixel, 8-bit greyscale, and its CRC
+		0, 0, 0, 13, 'I', 'H', 'D', 'R',
+		0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 0, 0, 0,
+		0x3A, 0x7E, 0x9B, 0x55,
+		// chunk header with a length of 0xFFFFFFF4
+		0xFF, 0xFF, 0xFF, 0xF4, 'a', 'b', 'c', 'd'
 	};
 	FIBITMAP *dib = loadLimited(FIF_MNG, mng.data(), mng.size());
 	EXPECT_EQ(dib, nullptr);
