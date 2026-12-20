@@ -960,7 +960,7 @@ Load(FreeImageIO *io, fi_handle handle, int page, int flags, void *data) {
 		ReadRect( io, handle, &frame );
 
 		uint8_t b = 0;
-		while ((b = Read8(io, handle)) == 0);
+		while ((io->read_proc(&b, 1, 1, handle) == 1) && (b == 0));
 		if ( b != 0x11 ) {
 			throw "invalid header: version number missing.";
 		}
@@ -1170,6 +1170,9 @@ Load(FreeImageIO *io, fi_handle handle, int page, int flags, void *data) {
 							Read8( io, handle );
 							i++;
 						}
+					} else {
+						// end of file
+						break;
 					}
 				}
 
@@ -1189,7 +1192,7 @@ Load(FreeImageIO *io, fi_handle handle, int page, int flags, void *data) {
 			else if ((opcode >= 0xb0 && opcode <= 0xcf) || (opcode >= 0x8000 && opcode <= 0x80ff)) {
 				// just a reserved opcode, no data
 			}
-			else if ((opcode >= 0xd0 && opcode <= 0xfe) || opcode >= 8100) {
+			else if ((opcode >= 0xd0 && opcode <= 0xfe) || opcode >= 0x8100) {
 				// reserved
 				int32_t len = Read32( io, handle );
 				io->seek_proc(handle, len, SEEK_CUR);
@@ -1203,8 +1206,9 @@ Load(FreeImageIO *io, fi_handle handle, int page, int flags, void *data) {
 				throw outputMessage;
 			}
 
-			if (currentPos == io->tell_proc(handle)) {
+			if (io->tell_proc(handle) <= currentPos) {
 				// we probaly reached the end of file as we can no longer move forward ...
+				// (or a negative length moved us backward, which could loop forever)
 				throw "Invalid PICT file";
 			}
 		}

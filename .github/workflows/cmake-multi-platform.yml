@@ -169,14 +169,8 @@ jobs:
       shell: bash
       run: sdkmanager "ndk;${ANDROID_NDK_VERSION}"
 
-    - name: Cache Android dependencies
-      uses: actions/cache@v6
-      with:
-        path: |
-          ${{ github.workspace }}/dependencies
-          ${{ github.workspace }}/build-android-release/dependencies
-        key: ${{ runner.os }}-android-${{ env.ANDROID_NDK_VERSION }}-arm64-v8a-${{ hashFiles('CMakeLists.txt', 'CMakePresets.json', 'cmake/**/*.cmake') }}
-
+    # Do not cache dependencies or their build trees: their CMake caches
+    # contain the temporary path of the ninja binary from the previous run.
     - name: Setup CMake
       uses: lukka/get-cmake@latest
       with:

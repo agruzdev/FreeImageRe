@@ -223,24 +223,47 @@ Load(FreeImageIO *io, fi_handle handle, int page, int flags, void *data) {
 		if ((type != ID_ILBM) && (type != ID_PBM))
 			return nullptr;
 
+		// the FORM size includes the 4 bytes of the form type
+		if (size < 4) {
+			return nullptr;
+		}
+
 		size -= 4;
 
 		unsigned width = 0, height = 0, planes = 0, depth = 0, comp = 0;
 
 		while (size) {
+			// a chunk header must fit in what remains of the FORM
+			if (size < 8) {
+				break;
+			}
+
 			uint32_t ch_type,ch_size;
 
-			io->read_proc(&ch_type, 4, 1, handle);
+			if (io->read_proc(&ch_type, 4, 1, handle) != 1) {
+				break;	// unexpected end of file
+			}
 #ifndef FREEIMAGE_BIGENDIAN
 			SwapLong(&ch_type);
 #endif
 
-			io->read_proc(&ch_size,4,1,handle );
+			if (io->read_proc(&ch_size,4,1,handle ) != 1) {
+				break;	// unexpected end of file
+			}
 #ifndef FREEIMAGE_BIGENDIAN
 			SwapLong(&ch_size);
 #endif
 
-			unsigned ch_end = io->tell_proc(handle) + ch_size;
+			// An odd-length chunk is followed by a 0 pad byte, which is not
+			// counted in ch_size. Check the whole chunk against the rest of
+			// the FORM before processing it: the BODY chunk returns the image
+			// from inside the loop, so a check at the end would be too late.
+			const uint64_t chunk_size_with_pad = (uint64_t)ch_size + (ch_size & 1);
+			if (chunk_size_with_pad > (uint64_t)(size - 8)) {
+				break;
+			}
+			const unsigned padded_chunk_size = (unsigned)chunk_size_with_pad;
+			unsigned ch_end = io->tell_proc(handle) + padded_chunk_size;
 
 			if (ch_type == ID_BMHD) {			// Bitmap Header
 				if (dib) {
@@ -307,18 +330,23 @@ Load(FreeImageIO *io, fi_handle handle, int page, int flags, void *data) {
 							uint8_t byte;
 
 							while (number_of_bytes_written < line) {
-								io->read_proc(&rle_count, 1, 1, handle);
+								if (io->read_proc(&rle_count, 1, 1, handle) != 1) {
+									break;	// unexpected end of file
+								}
 
 								if (rle_count < 128) {
 									for (int k = 0; k < rle_count + 1; k++) {
 										io->read_proc(&byte, 1, 1, handle);
 
-										bits[number_of_bytes_written++] += byte;
+										// a run must not go past the end of the line
+										if (number_of_bytes_written < line) {
+											bits[number_of_bytes_written++] += byte;
+										}
 									}
 								} else if (rle_count > 128) {
 									io->read_proc(&byte, 1, 1, handle);
 
-									for (int k = 0; k < 257 - rle_count; k++) {
+									for (int k = 0; (k < 257 - rle_count) && (number_of_bytes_written < line); k++) {
 										bits[number_of_bytes_written++] += byte;
 									}
 								}
@@ -415,16 +443,9 @@ Load(FreeImageIO *io, fi_handle handle, int page, int flags, void *data) {
 				}
 			}
 
-			// Every odd-length chunk is followed by a 0 pad byte.  This pad
-			//  byte is not counted in ch_size.
-			if (ch_size & 1) {
-				ch_size++;
-				ch_end++;
-			}
-
 			io->seek_proc(handle, ch_end - io->tell_proc(handle), SEEK_CUR);
 
-			size -= ch_size + 8;
+			size -= padded_chunk_size + 8;
 		}
 	}
 
