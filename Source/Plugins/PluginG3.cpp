@@ -40,6 +40,16 @@ static int s_format_id;
 
 #define TIFFhowmany8(x) (((x)&0x07)?((uint32_t)(x)>>3)+1:(uint32_t)(x)>>3)
 
+static uint32_t&
+G3CurrentRow(TIFF *tif) {
+#if TIFFLIB_VERSION >= 20260627
+	// libtiff 4.7.2 moved the current scanline from TIFF to TIFFDirectory.
+	return tif->tif_dir.td_row;
+#else
+	return tif->tif_row;
+#endif
+}
+
 // ==========================================================
 //   libtiff interface 
 // ==========================================================
@@ -134,16 +144,21 @@ copyFaxFile(FreeImageIO *io, fi_handle handle, TIFF* tifin, uint32_t xsize, int 
 
 		(*tifin->tif_setupdecode)(tifin);
 		(*tifin->tif_predecode)(tifin, (uint16_t) 0);
-		tifin->tif_row = 0;
+		G3CurrentRow(tifin) = 0;
 		badfaxlines = 0;
 		badfaxrun = 0;
 
 		_TIFFmemset(refbuf, 0, linesize);
 		row = 0;
 		badrun = 0;		// current run of bad lines 
+		tmsize_t lastcc = tifin->tif_rawcc;
 		while (tifin->tif_rawcc > 0) {
 			ok = (*tifin->tif_decoderow)(tifin, rowbuf, linesize, 0);
-			if (!ok) {
+			if (ok < 1) {
+				if (tifin->tif_rawcc == lastcc) {
+					// This is probably the end-of-block marker, but corrupt data cannot be decoded further either.
+					break;
+				}
 				badfaxlines++;
 				badrun++;
 				// regenerate line from previous good line 
@@ -154,13 +169,20 @@ copyFaxFile(FreeImageIO *io, fi_handle handle, TIFF* tifin, uint32_t xsize, int 
 				badrun = 0;
 				_TIFFmemcpy(refbuf, rowbuf, linesize);
 			}
-			tifin->tif_row++;
+			G3CurrentRow(tifin)++;
+			lastcc = tifin->tif_rawcc;
 
 			FreeImage_WriteMemory(rowbuf, linesize, 1, memory);
 			row++;
 			if (stretch) {
 				FreeImage_WriteMemory(rowbuf, linesize, 1, memory);
 				row++;
+			}
+
+			int faxMode = 0;
+			if (TIFFGetField(tifin, TIFFTAG_FAXMODE, &faxMode) && (faxMode & FAXMODE_NOEOL)) {
+				// At the end of the stream the decoder switches to its EOL-less fallback and can keep returning rows from leftover buffered bits.
+				break;
 			}
 		}
 		if (badrun > badfaxrun) {

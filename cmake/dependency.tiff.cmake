@@ -15,8 +15,8 @@ include(${EXTERNALPROJECT_INCLUDE_DIR}/dependency.imath.cmake) # Only for half.h
 
 ExternalProject_Add(TIFF
     PREFIX ${EXTERNALPROJECT_BINARY_ROOT}/tiff
-    URL "http://download.osgeo.org/libtiff/tiff-4.7.1.zip"
-    URL_MD5 "a45fdf2169dae98635c7c16729a85471"
+    URL "http://download.osgeo.org/libtiff/tiff-4.7.2.zip"
+    URL_MD5 "e250926514fc7070bf1ce745d0498721"
     DOWNLOAD_DIR "${EXTERNALPROJECT_SOURCE_ROOT}/tiff"
     SOURCE_DIR "${EXTERNALPROJECT_SOURCE_PREFIX}/tiff/source"
     BINARY_DIR "${EXTERNALPROJECT_BINARY_ROOT}/tiff/build"
