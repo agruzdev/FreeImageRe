@@ -7,8 +7,8 @@ include(${EXTERNALPROJECT_INCLUDE_DIR}/external_project_common.cmake)
 
 ExternalProject_Add(LCMS2
     PREFIX ${EXTERNALPROJECT_BINARY_ROOT}/lcms2
-    URL "https://github.com/mm2/Little-CMS/releases/download/lcms2.19.1/lcms2-2.19.1.zip"
-    URL_MD5 "fc4e344adf6d64de88c8f199efbb036b"
+    URL "https://github.com/mm2/Little-CMS/releases/download/lcms2.20/lcms2-2.20.zip"
+    URL_MD5 "9cbae8f2ef561232329f32732fae7f82"
     DOWNLOAD_DIR "${EXTERNALPROJECT_SOURCE_ROOT}/lcms2"
     SOURCE_DIR "${EXTERNALPROJECT_SOURCE_PREFIX}/lcms2/source"
     BINARY_DIR "${EXTERNALPROJECT_BINARY_ROOT}/lcms2/build"

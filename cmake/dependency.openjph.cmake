@@ -7,8 +7,8 @@ include(${EXTERNALPROJECT_INCLUDE_DIR}/external_project_common.cmake)
 
 ExternalProject_Add(OPENJPH
     PREFIX ${EXTERNALPROJECT_BINARY_ROOT}/openjph
-    URL "https://github.com/aous72/OpenJPH/archive/refs/tags/0.32.0.zip"
-    URL_MD5 "681a4e051af18a6f5ce7dda9f447c7f6"
+    URL "https://github.com/aous72/OpenJPH/archive/refs/tags/0.33.0.zip"
+    URL_MD5 "a0eb9ed9daca31b69b2f7ab7c9221032"
     DOWNLOAD_DIR "${EXTERNALPROJECT_SOURCE_ROOT}/openjph"
     SOURCE_DIR "${EXTERNALPROJECT_SOURCE_PREFIX}/openjph/source"
     BINARY_DIR "${EXTERNALPROJECT_BINARY_ROOT}/openjph/build"
@@ -28,7 +28,7 @@ add_library(LibOpenJPH INTERFACE)
 add_dependencies(LibOpenJPH OPENJPH)
 target_link_directories(LibOpenJPH INTERFACE ${INSTALL_DIR}/lib)
 if (MSVC)
-    target_link_libraries(LibOpenJPH INTERFACE openjph.0.32)
+    target_link_libraries(LibOpenJPH INTERFACE openjph.0.33)
 else()
     target_link_libraries(LibOpenJPH INTERFACE openjph)
 endif()

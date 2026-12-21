@@ -14,12 +14,13 @@ include(${EXTERNALPROJECT_INCLUDE_DIR}/external_project_common.cmake)
 
 
 FetchContent_Declare(RAW
-   URL "https://github.com/LibRaw/LibRaw/archive/refs/tags/0.22.2.zip"
-   URL_MD5 "1d19bdcec6812f5ed9410a60188ad283"
-   DOWNLOAD_DIR "${EXTERNALPROJECT_SOURCE_ROOT}/raw"
-   SOURCE_DIR "${EXTERNALPROJECT_SOURCE_PREFIX}/raw/source"
-   DOWNLOAD_EXTRACT_TIMESTAMP TRUE
-   EXCLUDE_FROM_ALL
+    GIT_REPOSITORY https://github.com/LibRaw/LibRaw
+    GIT_TAG 0.22.3
+    GIT_SHALLOW TRUE
+    DOWNLOAD_DIR "${EXTERNALPROJECT_SOURCE_ROOT}/raw"
+    SOURCE_DIR "${EXTERNALPROJECT_SOURCE_PREFIX}/raw/source"
+    DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+    EXCLUDE_FROM_ALL
 )
 
 FetchContent_MakeAvailable(RAW)

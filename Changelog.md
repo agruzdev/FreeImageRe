@@ -8,6 +8,15 @@ Current project version. See the repository history for changes not listed in th
 
 - Added the WebP save flags `WEBP_QUALITY(q)` and `WEBP_METHOD(m)` to choose the quality and the encoding method
 - Updated LibTIFF to v4.7.2
+- Updated libaom to v3.15.3
+- Updated brotli to v1.2.1
+- Updated LCMS2 to v2.20
+- Updated libheif to v1.23.7
+- Updated jpeg-turbo to v3.2.2
+- Updated jpegxl to v0.13.0
+- Updated OpenEXR to v3.5.5
+- Updated OpenJPH to v0.33.0
+- Updated libraw to v0.22.3
 - Fixed hangs on malformed or truncated input in the IFF/LBM, MNG/JNG, PICT, WBMP and RAW plugins
 - Fixed a crash and extra blank scanlines in the G3 loader at the end of a raw fax block
 - Fixed hangs in NNQuantizer on images wider or higher than 65535 pixels and in rotation with huge or non-finite angles

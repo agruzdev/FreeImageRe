@@ -8,8 +8,8 @@ include(${EXTERNALPROJECT_INCLUDE_DIR}/external_project_common.cmake)
 
 ExternalProject_Add(BROTLI
     PREFIX ${EXTERNALPROJECT_BINARY_ROOT}/brotli
-    URL "https://github.com/google/brotli/archive/refs/tags/v1.2.0.zip"
-    URL_MD5 "5b7c422f6c3d7c2362df4d54b6ab36f9"
+    URL "https://github.com/google/brotli/archive/refs/tags/v1.2.1.zip"
+    URL_MD5 "8a7991ceea9af0f915d37525ad5e2f0e"
     DOWNLOAD_DIR "${EXTERNALPROJECT_SOURCE_ROOT}/brotli"
     SOURCE_DIR "${EXTERNALPROJECT_SOURCE_PREFIX}/brotli/source"
     BINARY_DIR "${EXTERNALPROJECT_BINARY_ROOT}/brotli/build"

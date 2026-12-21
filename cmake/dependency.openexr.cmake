@@ -19,8 +19,8 @@ find_package(Git REQUIRED) # needed by OpenEXR
 
 ExternalProject_Add(EXR
     PREFIX ${EXTERNALPROJECT_BINARY_ROOT}/openexr
-    URL "https://github.com/AcademySoftwareFoundation/openexr/archive/refs/tags/v3.5.2.zip"
-    URL_MD5 "5a09f7c5d4917184e2ace49db1c17c2e"
+    URL "https://github.com/AcademySoftwareFoundation/openexr/archive/refs/tags/v3.5.5.zip"
+    URL_MD5 "49d0fc2207707350a17dcb51540c4f53"
     DOWNLOAD_DIR "${EXTERNALPROJECT_SOURCE_ROOT}/openexr"
     SOURCE_DIR "${EXTERNALPROJECT_SOURCE_PREFIX}/openexr/source"
     BINARY_DIR "${EXTERNALPROJECT_BINARY_ROOT}/openexr/build"

@@ -15,7 +15,7 @@ endif()
 ExternalProject_Add(AOM
     PREFIX ${EXTERNALPROJECT_BINARY_ROOT}/libaom
     GIT_REPOSITORY https://aomedia.googlesource.com/aom
-    GIT_TAG v3.15.1
+    GIT_TAG v3.15.3
     GIT_SHALLOW TRUE
     DOWNLOAD_DIR "${EXTERNALPROJECT_SOURCE_ROOT}/libaom"
     SOURCE_DIR "${EXTERNALPROJECT_SOURCE_PREFIX}/libaom/source"

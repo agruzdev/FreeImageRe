@@ -3,7 +3,7 @@
 #
 # Output target: LibHEIF
 
-set(HEIF_VERSION "1.23.5")
+set(HEIF_VERSION "1.23.7")
 
 if (USE_SYSTEM_LIBHEIF OR USE_SYSTEM_LIBS)
     find_package(libheif REQUIRED CONFIG)
@@ -19,7 +19,7 @@ include(${EXTERNALPROJECT_INCLUDE_DIR}/dependency.kvazaar.cmake)
 ExternalProject_Add(HEIF
     PREFIX ${EXTERNALPROJECT_BINARY_ROOT}/heif
     URL "https://github.com/strukturag/libheif/releases/download/v${HEIF_VERSION}/libheif-${HEIF_VERSION}.tar.gz"
-    URL_MD5 "348fa741ed96ca5aa538efe2d303edf4"
+    URL_MD5 "01665401e4c9495d90b703ee85732cac"
     DOWNLOAD_DIR "${EXTERNALPROJECT_SOURCE_ROOT}/heif"
     SOURCE_DIR "${EXTERNALPROJECT_SOURCE_PREFIX}/heif/source"
     BINARY_DIR "${EXTERNALPROJECT_BINARY_ROOT}/heif/build"
