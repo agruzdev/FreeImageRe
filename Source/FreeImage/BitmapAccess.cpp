@@ -257,6 +257,17 @@ FreeImage_GetInternalImageSize(FIBOOL header_only, unsigned width, unsigned heig
 }
 
 /**
+Check that a scanline and its rounded pitch fit into the unsigned values returned by
+FreeImage_GetLine and FreeImage_GetPitch.
+*/
+static bool
+FreeImage_IsLineSizeValid(unsigned width, unsigned bpp) {
+	const uint64_t bits = static_cast<uint64_t>(width) * bpp;
+	const uint64_t line = (bits + 7) / 8;
+	return line <= static_cast<uint64_t>(UINT_MAX) - 3;
+}
+
+/**
 Helper for 16-bit FIT_BITMAP
 Returns a pointer to the bitmap's red-, green- and blue masks.
 @param dib The bitmap to obtain masks from.
@@ -376,6 +387,11 @@ FreeImage_AllocateBitmap(FIBOOL header_only, uint8_t *ext_bits, unsigned ext_pit
 			break;
 		default:
 			return nullptr;
+	}
+
+	// the line size and pitch accessors return unsigned
+	if (!FreeImage_IsLineSizeValid(width, bpp)) {
+		return nullptr;
 	}
 
 	do {
@@ -1159,7 +1175,8 @@ FreeImage_GetBPP(FIBITMAP *dib) {
 
 unsigned DLL_CALLCONV
 FreeImage_GetLine(FIBITMAP *dib) {
-	return dib ? ((FreeImage_GetWidth(dib) * FreeImage_GetBPP(dib)) + 7) / 8 : 0;
+	// FreeImage_AllocateBitmap rejects lines which do not fit the unsigned return value
+	return dib ? CalculateLine(FreeImage_GetWidth(dib), FreeImage_GetBPP(dib)) : 0;
 }
 
 unsigned DLL_CALLCONV

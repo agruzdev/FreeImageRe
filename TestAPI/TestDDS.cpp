@@ -24,6 +24,8 @@
 #include <vector>
 #include <cstdint>
 
+#if FREEIMAGE_WITH_PLUGIN_DDS
+
 // ----------------------------------------------------------
 
 static void push32(std::vector<uint8_t>& v, unsigned value) {
@@ -126,3 +128,94 @@ TEST(DDS, RGB)
 
 	EXPECT_TRUE(ok);
 }
+
+TEST(DDS, LargeWidthPitch)
+{
+	// CVE-2026-150465, as found by the poc1_file sample from
+	// https://sourceforge.net/p/freeimage/patches/202/: at this width a 32-bit
+	// DXT5 image has a 1543503888-byte line. FreeImage_GetLine used to multiply
+	// width by bpp in 32 bits, while LoadDXT_Helper got the line from
+	// CalculateLine. That made DecodeDXTBlock use one pitch for the writes and
+	// FreeImage_GetScanLine another for the destination pointer.
+	// Use a header-only bitmap, so the test does not need a multi-gigabyte
+	// pixel allocation, and compare the line with the true row size.
+	const unsigned valid[] = {
+		0x07FFFFFCu,	// just below the 32-bit overflow of width * 32
+		0x08000000u,	// the first overflowing width
+		385875972u,		// the width in poc1_file
+		0x3FFFFFFCu		// the widest 32-bit image whose pitch fits in unsigned
+	};
+	for (unsigned width : valid) {
+		FIBITMAP *dib = FreeImage_AllocateHeader(TRUE, static_cast<int>(width), 4, 32);
+		ASSERT_NE(nullptr, dib);
+
+		const uint64_t expected_line = (static_cast<uint64_t>(width) * 32 + 7) / 8;
+		EXPECT_EQ(static_cast<unsigned>(expected_line), FreeImage_GetLine(dib));
+		EXPECT_EQ(static_cast<unsigned>((expected_line + 3) & ~static_cast<uint64_t>(3)), FreeImage_GetPitch(dib));
+
+		FreeImage_Unload(dib);
+	}
+
+	// FreeImage_GetLine returns unsigned; a row which does not fit is rejected
+	FIBITMAP *tooWide = FreeImage_AllocateHeader(TRUE, 0x40000000, 4, 32);
+	EXPECT_EQ(nullptr, tooWide);
+	if (tooWide) {
+		FreeImage_Unload(tooWide);
+	}
+}
+
+/**
+Build a DXT5 DDS file whose header has the given image size.
+*/
+static std::vector<uint8_t> makeDxt5Dds(unsigned width, unsigned height) {
+	std::vector<uint8_t> file = { 'D', 'D', 'S', ' ' };
+	push32(file, 124);			// dwSize
+	push32(file, 0x1007);		// DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT
+	push32(file, height);
+	push32(file, width);
+	push32(file, 0);			// pitch / linear size
+	push32(file, 0);			// depth
+	push32(file, 0);			// mip map count
+	for (int i = 0; i < 11; i++) {
+		push32(file, 0);		// reserved
+	}
+	push32(file, 32);			// pixel format: size
+	push32(file, 0x4);			// DDPF_FOURCC
+	push32(file, 0x35545844);	// 'DXT5'
+	push32(file, 0);			// RGB bit count
+	push32(file, 0);			// red mask
+	push32(file, 0);			// green mask
+	push32(file, 0);			// blue mask
+	push32(file, 0);			// alpha mask
+	push32(file, 0x1000);		// DDSCAPS_TEXTURE
+	push32(file, 0);
+	push32(file, 0);
+	push32(file, 0);
+	push32(file, 0);			// reserved 2
+	for (int i = 0; i < 4; i++) {
+		push32(file, 0);		// one DXT5 block
+	}
+	return file;
+}
+
+// A width of 2^27 was enough to overflow the 32-bit width * 32 in
+// FreeImage_GetLine. This is a smaller variant of poc1_file which reaches the
+// same out-of-bounds write in DecodeDXTBlock, but asks for about 2 GiB of
+// pixels and 512 MiB of decoder input instead of about 6 GiB and 1.5 GiB.
+// This is the full decoder reproducer; keep it disabled in normal runs.
+TEST(DDS, DISABLED_DxtLargeWidthLoad)
+{
+	std::vector<uint8_t> file = makeDxt5Dds(0x08000000u, 4);
+	FIMEMORY *hmem = FreeImage_OpenMemory(file.data(), static_cast<uint32_t>(file.size()));
+	ASSERT_NE(nullptr, hmem);
+
+	FIBITMAP *dib = FreeImage_LoadFromMemory(FIF_DDS, hmem, 0);
+	if (!dib) {
+		FreeImage_CloseMemory(hmem);
+		GTEST_SKIP() << "the loader rejected the file without decoding it; allocation may have failed";
+	}
+	FreeImage_Unload(dib);
+	FreeImage_CloseMemory(hmem);
+}
+
+#endif

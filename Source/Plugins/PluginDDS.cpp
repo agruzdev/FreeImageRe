@@ -561,7 +561,7 @@ public:
 	}
 };
 
-template <class DECODER> void DecodeDXTBlock (uint8_t *dstData, const uint8_t *srcBlock, long dstPitch, int bw, int bh) {
+template <class DECODER> void DecodeDXTBlock (uint8_t *dstData, const uint8_t *srcBlock, size_t dstPitch, int bw, int bh) {
 	DECODER decoder;
 	decoder.Setup(srcBlock);
 	uint8_t *dstRow = dstData;
@@ -698,7 +698,7 @@ LoadDXT_Helper(FreeImageIO *io, fi_handle handle, FIBITMAP *dib, int width, int 
 	typedef typename INFO::Block Block;
 
 	// get the size of a line in bytes
-	int line = CalculateLine(width, FreeImage_GetBPP(dib));
+	size_t line = CalculateLine(width, FreeImage_GetBPP(dib));
 
 	Block *input_buffer = new(std::nothrow) Block[(width + 3) / 4];
 	if (!input_buffer) {
@@ -759,6 +759,12 @@ LoadDXT_Helper(FreeImageIO *io, fi_handle handle, FIBITMAP *dib, int width, int 
 */
 static FIBITMAP *
 LoadDXT(int decoder_type, const DDSURFACEDESC2 *desc, FreeImageIO *io, fi_handle handle) {
+	if (desc->dwWidth < 4 || desc->dwHeight < 4 ||
+		desc->dwWidth > static_cast<uint32_t>(INT_MAX) ||
+		desc->dwHeight > static_cast<uint32_t>(INT_MAX)) {
+		return nullptr;
+	}
+
 	// get image size, rounded to 32-bit
 	int width = (int)desc->dwWidth & ~3;
 	int height = (int)desc->dwHeight & ~3;

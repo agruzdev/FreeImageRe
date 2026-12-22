@@ -2,9 +2,15 @@
 
 All changes relative to FreeImage v3.18 are listed below.
 
-## Version 4.2.2
+## Version 4.2.3
 
 Current project version. See the repository history for changes not listed in the release notes below.
+
+- Fixed vulnerabilities: CVE-2026-150465
+- Fixed an integer overflow in scanline size calculation; bitmaps whose line or pitch does not fit in unsigned are now rejected.
+
+
+## Version 4.2.2
 
 - Added the WebP save flags `WEBP_QUALITY(q)` and `WEBP_METHOD(m)` to choose the quality and the encoding method
 - Updated LibTIFF to v4.7.2
