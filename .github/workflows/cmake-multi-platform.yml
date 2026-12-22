@@ -22,7 +22,7 @@ jobs:
       # Set up a matrix to run the following 3 configurations:
       # 1. <Windows, Release, latest MSVC compiler toolchain, x64>
       # 2. <Windows, Release, latest MSVC compiler toolchain, ARM64>
-      # 3. <Linux, Release, latest GCC compiler toolchain, x64>
+      # 3. <Linux, Release, GCC 13 compiler toolchain, x64>
       #
       # To add more build types (Release, Debug, RelWithDebInfo, etc.) customize the build_type list.
       matrix:
@@ -41,9 +41,9 @@ jobs:
             arch: ARM64
             build_type: Release
           - platform: ubuntu-x64
-            os: ubuntu-latest
-            c_compiler: gcc
-            cpp_compiler: g++
+            os: ubuntu-22.04
+            c_compiler: gcc-13
+            cpp_compiler: g++-13
             arch: x64
             build_type: Release
 
@@ -55,12 +55,15 @@ jobs:
       shell: powershell
       run: choco install strawberryperl nasm -y --no-progress
 
-    - name: Install Perl and NASM on Linux
+    - name: Install Linux build dependencies
       if: runner.os == 'Linux'
       shell: bash
       run: |
         sudo apt-get update
-        sudo apt-get install -y perl nasm
+        sudo apt-get install -y perl nasm software-properties-common
+        sudo add-apt-repository -y ppa:ubuntu-toolchain-r/test
+        sudo apt-get update
+        sudo apt-get install -y gcc-13 g++-13
 
     - name: Set reusable strings
       # Turn repeated input strings (such as the build output directory) into step outputs. These step outputs can be used throughout the workflow file.
