@@ -1304,7 +1304,7 @@ FreeImage_FindFirstMetadata(FREE_IMAGE_MDMODEL model, FIBITMAP *dib, FITAG **tag
 			// calculate the size of a METADATAHEADER
 			const size_t header_size = sizeof(METADATAHEADER);
 
-			if (handle->data = (uint8_t *)malloc(header_size)) {
+			if ((handle->data = (uint8_t *)malloc(header_size))) {
 				memset(handle->data, 0, header_size);
 
 				// write out the METADATAHEADER
