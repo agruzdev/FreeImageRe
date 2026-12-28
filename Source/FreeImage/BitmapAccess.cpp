@@ -1132,8 +1132,7 @@ FreeImage_CreateICCProfile(FIBITMAP *dib, void *data, long size) {
 	FIICCPROFILE *profile = FreeImage_GetICCProfile(dib);
 	if (size && profile) {
 		assert(data);
-		profile->data = malloc(size);
-		if (profile->data) {
+		if ((profile->data = malloc(size))) {
 			memcpy(profile->data, data, profile->size = size);
 		}
 	}
@@ -1304,8 +1303,7 @@ FreeImage_FindFirstMetadata(FREE_IMAGE_MDMODEL model, FIBITMAP *dib, FITAG **tag
 			// calculate the size of a METADATAHEADER
 			const size_t header_size = sizeof(METADATAHEADER);
 
-			if (handle->data = (uint8_t *)malloc(header_size)) {
-				memset(handle->data, 0, header_size);
+			if ((handle->data = (uint8_t *)calloc(1, header_size))) {
 
 				// write out the METADATAHEADER
 				METADATAHEADER *mdh = (METADATAHEADER *)handle->data;
